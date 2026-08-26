@@ -702,16 +702,25 @@ label {
   margin-bottom: 16px;
 }
 
+.section-block {
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  cursor: grab;
+}
+
+.section-block:active { cursor: grabbing; }
+.section-block:hover { border-color: var(--border2); }
+.section-block.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(232,197,71,0.25); }
+.section-block.dragging { opacity: 0.4; }
+
 .section-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  margin-bottom: 8px;
-  transition: all 0.15s;
+  gap: 8px;
+  padding: 8px 10px;
 }
 
 .section-row:hover { border-color: var(--border2); }
@@ -749,6 +758,57 @@ label {
 }
 
 .section-chords:focus { border-bottom-color: var(--accent); outline: none; }
+
+.section-bars {
+  width: 44px;
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  text-align: center;
+}
+
+.section-bars-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+.section-notes-wrap {
+  border-top: 1px solid var(--border);
+  padding: 8px 10px;
+}
+
+.section-notes {
+  width: 100%;
+  min-height: 52px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text2);
+  resize: none;
+}
+
+.note-toggle-btn {
+  width: 26px; height: 26px;
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.note-toggle-btn:hover { border-color: var(--accent); }
+.note-toggle-btn.active { background: rgba(232,197,71,0.12); border-color: var(--accent); }
 
 .chord-pill {
   display: inline-block;
@@ -1210,36 +1270,68 @@ label {
 @media (max-width: 900px) {
   .app {
     grid-template-columns: 1fr;
-    grid-template-rows: 60px 50px 1fr;
+    grid-template-rows: 52px 1fr;
+    height: 100vh;
   }
 
+  /* Sidebar moves to bottom as fixed tab bar */
   .sidebar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 200;
     display: flex;
+    flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
     padding: 0;
     border-right: none;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
+    border-top: 1px solid var(--border);
+    border-bottom: none;
+    background: var(--bg2);
+    height: 58px;
+    align-items: stretch;
+    /* hide scrollbar on mobile */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+  .sidebar::-webkit-scrollbar { display: none; }
 
   .nav-section-title { display: none; }
 
   .nav-item {
     flex-direction: column;
-    padding: 8px 14px;
-    font-size: 10px;
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    font-size: 9px;
     border-left: none;
-    border-bottom: 3px solid transparent;
-    gap: 4px;
+    border-top: 2px solid transparent;
+    border-bottom: none;
+    gap: 3px;
+    justify-content: center;
+    align-items: center;
+    min-width: 58px;
   }
 
-  .nav-item.active { border-left: none; border-bottom-color: var(--accent); }
-  .nav-item .icon { font-size: 18px; }
+  .nav-item.active {
+    border-left: none;
+    border-top-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg3);
+  }
+
+  .nav-item .icon { font-size: 17px; width: auto; }
+
+  /* Main scrolls above the bottom bar */
+  .main {
+    padding-bottom: 64px;
+  }
+
+  .page { padding: 16px; }
 
   .stat-row { grid-template-columns: 1fr 1fr; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .chord-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 }
 
 /* ══════════════════════════════════════
@@ -1351,7 +1443,7 @@ input[type=range] {
 
   <!-- TOPBAR -->
   <header class="topbar">
-    <div class="logo">GuitarOS <span>v1.0</span></div>
+    <div class="logo">GuitarOS <span>v1.1</span></div>
     <div class="topbar-right">
       <div class="status-dot"></div>
       <span id="topbar-clock">—</span>
@@ -1361,10 +1453,7 @@ input[type=range] {
   <!-- SIDEBAR -->
   <nav class="sidebar" id="sidebar">
     <div class="nav-section-title">Práctica</div>
-    <div class="nav-item active" data-page="dashboard">
-      <span class="icon">🏠</span> Inicio
-    </div>
-    <div class="nav-item" data-page="tuner">
+    <div class="nav-item active" data-page="tuner">
       <span class="icon">🎯</span> Afinador
     </div>
     <div class="nav-item" data-page="chords">
@@ -1395,93 +1484,8 @@ input[type=range] {
   <!-- MAIN -->
   <main class="main" id="main">
 
-    <!-- ═══ DASHBOARD ═══ -->
-    <div class="page active" id="page-dashboard">
-      <div class="page-header">
-        <div class="page-title">INICIO</div>
-        <div class="page-subtitle">Tu estudio de guitarra personal</div>
-      </div>
-
-      <div class="stat-row">
-        <div class="stat-card">
-          <div class="stat-value" id="stat-songs">0</div>
-          <div class="stat-label">Canciones</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-recordings">0</div>
-          <div class="stat-label">Grabaciones</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">82</div>
-          <div class="stat-label">Acordes lib.</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">24</div>
-          <div class="stat-label">Escalas</div>
-        </div>
-      </div>
-
-      <div class="dashboard-grid">
-        <div>
-          <div class="card">
-            <div class="card-title">Acceso rápido</div>
-            <div class="quick-access-grid">
-              <div class="quick-card" onclick="navigate('tuner')">
-                <div class="quick-icon">🎯</div>
-                <div class="quick-label">AFINAR</div>
-              </div>
-              <div class="quick-card" onclick="navigate('metronome')">
-                <div class="quick-icon">⏱️</div>
-                <div class="quick-label">METRÓNOMO</div>
-              </div>
-              <div class="quick-card" onclick="navigate('chords')">
-                <div class="quick-icon">🎼</div>
-                <div class="quick-label">ACORDES</div>
-              </div>
-              <div class="quick-card" onclick="navigate('recorder')">
-                <div class="quick-icon">🎙️</div>
-                <div class="quick-label">GRABAR IDEA</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Progresiones populares</div>
-            <div id="quick-progressions">
-              <div class="suggestion-prog" style="margin:4px" onclick="loadProgression('Am F C G')">Am — F — C — G</div>
-              <div class="suggestion-prog" style="margin:4px" onclick="loadProgression('C G Am F')">C — G — Am — F</div>
-              <div class="suggestion-prog" style="margin:4px" onclick="loadProgression('E A D A')">E — A — D — A</div>
-              <div class="suggestion-prog" style="margin:4px" onclick="loadProgression('Dm Am Bb F')">Dm — Am — Bb — F</div>
-              <div class="suggestion-prog" style="margin:4px" onclick="loadProgression('G D Em C')">G — D — Em — C</div>
-              <div class="suggestion-prog" style="margin:4px" onclick="loadProgression('A E F#m D')">A — E — F#m — D</div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="card">
-            <div class="card-title">Actividad reciente</div>
-            <div id="activity-feed">
-              <div class="activity-item">
-                <div class="activity-icon">🎸</div>
-                <div class="activity-text">Bienvenido a GuitarOS</div>
-                <div class="activity-time">ahora</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Nota del día</div>
-            <div style="font-family:var(--font-body);font-style:italic;color:var(--text2);font-size:15px;line-height:1.6" id="tip-of-day">
-              "La práctica diaria de 20 minutos supera siempre a una sesión semanal de 2 horas."
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- ═══ AFINADOR ═══ -->
-    <div class="page" id="page-tuner">
+    <div class="page active" id="page-tuner">
       <div class="page-header">
         <div class="page-title">AFINADOR</div>
         <div class="page-subtitle">Cromático en tiempo real · FFT · Estándar EADGBE</div>
@@ -1586,7 +1590,7 @@ input[type=range] {
       </div>
 
       <div class="chord-search-bar">
-        <input type="text" id="chord-search" placeholder="Buscar: Cmaj7, Dsus4, Am7..." oninput="filterChords(this.value)">
+        <input type="text" id="chord-search" placeholder="Buscar: Cmaj7, Dsus4, Am9..." oninput="filterChords()">
         <select id="chord-filter-type" onchange="filterChords()">
           <option value="">Todos los tipos</option>
           <option value="mayor">Mayor</option>
@@ -1595,13 +1599,19 @@ input[type=range] {
           <option value="sus">Suspendido</option>
           <option value="dim">Disminuido</option>
           <option value="aug">Aumentado</option>
-          <option value="jazz">Jazz</option>
+          <option value="jazz">Jazz / extensiones</option>
+          <option value="9">9ª tensión</option>
+          <option value="11">11ª tensión</option>
+          <option value="13">13ª tensión</option>
         </select>
-        <select id="chord-filter-root">
+        <select id="chord-filter-root" onchange="filterChords()">
           <option value="">Todas las tonalidades</option>
-          <option>C</option><option>C#</option><option>D</option><option>Eb</option>
-          <option>E</option><option>F</option><option>F#</option><option>G</option>
-          <option>Ab</option><option>A</option><option>Bb</option><option>B</option>
+          <option value="C">C</option><option value="C#">C#</option>
+          <option value="D">D</option><option value="Eb">Eb</option>
+          <option value="E">E</option><option value="F">F</option>
+          <option value="F#">F#</option><option value="G">G</option>
+          <option value="Ab">Ab</option><option value="A">A</option>
+          <option value="Bb">Bb</option><option value="B">B</option>
         </select>
       </div>
 
@@ -1651,22 +1661,28 @@ input[type=range] {
           <label>Escala / Modo</label>
           <select id="scale-type" onchange="renderScale()">
             <optgroup label="Básicas">
-              <option value="major">Mayor (Jónica)</option>
-              <option value="natural_minor">Menor Natural (Eólica)</option>
+              <option value="major">Mayor</option>
+              <option value="natural_minor">Menor Natural</option>
               <option value="harmonic_minor">Menor Armónica</option>
               <option value="melodic_minor">Menor Melódica</option>
               <option value="pentatonic_major">Pentatónica Mayor</option>
               <option value="pentatonic_minor">Pentatónica Menor</option>
               <option value="blues">Blues</option>
             </optgroup>
-            <optgroup label="Modos griegos">
-              <option value="dorian">Dórico</option>
-              <option value="phrygian">Frigio</option>
-              <option value="lydian">Lidio</option>
-              <option value="mixolydian">Mixolidio</option>
-              <option value="locrian">Locrio</option>
+            <optgroup label="Los 7 Modos Griegos">
+              <option value="ionian">I — Jónico (= Mayor)</option>
+              <option value="dorian">II — Dórico</option>
+              <option value="phrygian">III — Frigio</option>
+              <option value="lydian">IV — Lidio</option>
+              <option value="mixolydian">V — Mixolidio</option>
+              <option value="aeolian">VI — Eólico (= Menor)</option>
+              <option value="locrian">VII — Locrio</option>
             </optgroup>
-            <optgroup label="Exóticas">
+            <optgroup label="Modos adicionales">
+              <option value="phrygian_dom">Frigio Dominante</option>
+              <option value="lydian_dom">Lidio Dominante</option>
+            </optgroup>
+            <optgroup label="Simétricas / Exóticas">
               <option value="whole_tone">Tonos enteros</option>
               <option value="diminished">Disminuida</option>
               <option value="chromatic">Cromática</option>
@@ -1674,12 +1690,14 @@ input[type=range] {
           </select>
         </div>
         <div class="field">
-          <label>Vista</label>
+          <label>Vista / Posición</label>
           <select id="scale-view" onchange="renderScale()">
             <option value="full">Mástil completo</option>
             <option value="pos1">Posición 1</option>
             <option value="pos2">Posición 2</option>
             <option value="pos3">Posición 3</option>
+            <option value="pos4">Posición 4</option>
+            <option value="pos5">Posición 5</option>
           </select>
         </div>
         <button class="btn btn-accent" onclick="renderScale()">Mostrar</button>
@@ -1760,11 +1778,37 @@ input[type=range] {
               <div class="grid-2">
                 <div class="field">
                   <label>Tonalidad</label>
-                  <select id="editor-key">
-                    <option>Am</option><option>Em</option><option>Dm</option>
-                    <option>C</option><option>G</option><option>D</option>
-                    <option>A</option><option>E</option><option>F</option>
-                    <option>Bb</option><option>F#m</option><option>Bm</option>
+                  <select id="editor-key" onchange="onEditorKeyChange()">
+                    <optgroup label="Mayores">
+                      <option value="C">C mayor</option>
+                      <option value="C#">C# mayor</option>
+                      <option value="Db">Db mayor</option>
+                      <option value="D">D mayor</option>
+                      <option value="Eb">Eb mayor</option>
+                      <option value="E">E mayor</option>
+                      <option value="F">F mayor</option>
+                      <option value="F#">F# mayor</option>
+                      <option value="Gb">Gb mayor</option>
+                      <option value="G">G mayor</option>
+                      <option value="Ab">Ab mayor</option>
+                      <option value="A">A mayor</option>
+                      <option value="Bb">Bb mayor</option>
+                      <option value="B">B mayor</option>
+                    </optgroup>
+                    <optgroup label="Menores">
+                      <option value="Cm">C menor</option>
+                      <option value="C#m">C# menor</option>
+                      <option value="Dm">D menor</option>
+                      <option value="Ebm">Eb menor</option>
+                      <option value="Em">E menor</option>
+                      <option value="Fm">F menor</option>
+                      <option value="F#m">F# menor</option>
+                      <option value="Gm">G menor</option>
+                      <option value="Abm">Ab menor</option>
+                      <option value="Am" selected>A menor</option>
+                      <option value="Bbm">Bb menor</option>
+                      <option value="Bm">B menor</option>
+                    </optgroup>
                   </select>
                 </div>
                 <div class="field">
@@ -1780,22 +1824,16 @@ input[type=range] {
                   <option value="finalizada">✅ Finalizada</option>
                 </select>
               </div>
+              <!-- Acordes diatónicos -->
               <div class="field">
-                <label>Etiquetas</label>
-                <div class="tag-selector" id="editor-tags">
-                  <div class="tag" onclick="toggleTag(this)">rock</div>
-                  <div class="tag" onclick="toggleTag(this)">acústica</div>
-                  <div class="tag" onclick="toggleTag(this)">instrumental</div>
-                  <div class="tag" onclick="toggleTag(this)">pop</div>
-                  <div class="tag" onclick="toggleTag(this)">blues</div>
-                  <div class="tag" onclick="toggleTag(this)">folk</div>
-                  <div class="tag" onclick="toggleTag(this)">metal</div>
-                  <div class="tag" onclick="toggleTag(this)">jazz</div>
+                <label>Acordes diatónicos</label>
+                <div id="editor-diatonic" style="display:flex;gap:6px;flex-wrap:wrap;min-height:28px">
+                  <span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">Selecciona una tonalidad…</span>
                 </div>
               </div>
               <div class="field">
-                <label>Notas</label>
-                <textarea id="editor-notes" placeholder="Notas sobre la canción..." style="height:80px;resize:none"></textarea>
+                <label>Notas generales</label>
+                <textarea id="editor-notes" placeholder="Observaciones, referencias, ideas…" style="height:70px;resize:none"></textarea>
               </div>
             </div>
 
@@ -1811,12 +1849,25 @@ input[type=range] {
                 <button onclick="resetTranspose()" style="font-size:10px;padding:4px 8px">RESET</button>
               </div>
             </div>
+
+            <!-- Acordes usados -->
+            <div class="card" id="used-chords-card">
+              <div class="card-title">Acordes utilizados en la canción</div>
+              <div id="used-chords-display" style="display:flex;gap:6px;flex-wrap:wrap;min-height:24px">
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">—</span>
+              </div>
+            </div>
           </div>
 
           <div>
             <!-- Estructura -->
             <div class="card">
-              <div class="card-title">Estructura <span style="float:right"><button class="btn" style="padding:4px 10px;font-size:11px" onclick="addSection()">+ Sección</button></span></div>
+              <div class="card-title">
+                Estructura
+                <span style="float:right;display:flex;gap:6px">
+                  <button class="btn" style="padding:4px 10px;font-size:11px" onclick="addSection()">+ Sección</button>
+                </span>
+              </div>
               <div id="structure-container">
                 <!-- filled dynamically -->
               </div>
@@ -1833,32 +1884,19 @@ input[type=range] {
           </div>
           <div class="tab-editor-content">
             <div id="editor-panel-lyrics">
-              <textarea class="lyrics-editor" id="editor-lyrics" placeholder="Escribe aquí las letras de la canción...
-
-Verso 1:
-...
-
-Estribillo:
-..."></textarea>
+              <textarea class="lyrics-editor" id="editor-lyrics"></textarea>
             </div>
             <div id="editor-panel-tab" style="display:none">
               <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:8px">
-                Formato: e|------|, B|------|, G|------|, D|------|, A|------|, E|------|
+                Cada línea = una cuerda (e B G D A E). Edita libremente.
               </div>
-              <textarea class="tab-text" id="editor-tab-text" placeholder="e|----------------|
-B|----------------|
-G|----------------|
-D|----------------|
-A|----------------|
-E|----------------|"></textarea>
+              <textarea class="tab-text" id="editor-tab-text"></textarea>
             </div>
             <div id="editor-panel-chord-chart" style="display:none">
               <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:8px">
-                Escribe los acordes separados por espacios o | para compases
+                Separa acordes con espacios · usa | para marcar compases
               </div>
-              <textarea class="tab-text" id="editor-chord-text" placeholder="| Am  | F  | C  | G  |
-| Am  | F  | C  | G  |
-| F   | C  | G  | Am |"></textarea>
+              <textarea class="tab-text" id="editor-chord-text"></textarea>
             </div>
           </div>
         </div>
@@ -1890,12 +1928,60 @@ E|----------------|"></textarea>
 
             <div class="field" style="margin-top:16px">
               <label>Tonalidad de referencia</label>
-              <select id="prog-key">
-                <option>C mayor</option><option>G mayor</option><option>D mayor</option>
-                <option>A mayor</option><option>E mayor</option><option>F mayor</option>
-                <option>Bb mayor</option><option>Am menor</option><option>Em menor</option>
-                <option>Dm menor</option>
+              <select id="prog-key" onchange="parseProg(document.getElementById('prog-input').value)">
+                <optgroup label="Mayores">
+                  <option value="C">C mayor</option><option value="Db">Db mayor</option>
+                  <option value="D">D mayor</option><option value="Eb">Eb mayor</option>
+                  <option value="E">E mayor</option><option value="F">F mayor</option>
+                  <option value="F#">F# mayor</option><option value="G">G mayor</option>
+                  <option value="Ab">Ab mayor</option><option value="A">A mayor</option>
+                  <option value="Bb">Bb mayor</option><option value="B">B mayor</option>
+                </optgroup>
+                <optgroup label="Menores">
+                  <option value="Cm">C menor</option><option value="C#m">C# menor</option>
+                  <option value="Dm">D menor</option><option value="Ebm">Eb menor</option>
+                  <option value="Em">E menor</option><option value="Fm">F menor</option>
+                  <option value="F#m">F# menor</option><option value="Gm">G menor</option>
+                  <option value="Abm">Ab menor</option><option value="Am" selected>A menor</option>
+                  <option value="Bbm">Bb menor</option><option value="Bm">B menor</option>
+                </optgroup>
               </select>
+            </div>
+
+            <!-- Constructor de acorde con tensión -->
+            <div style="margin-top:16px">
+              <label>Añadir acorde con tensión</label>
+              <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">
+                <select id="tension-root" style="width:60px;padding:6px 4px">
+                  <option>C</option><option>C#</option><option>Db</option><option>D</option>
+                  <option>Eb</option><option>E</option><option>F</option><option>F#</option>
+                  <option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option>
+                </select>
+                <select id="tension-quality" style="width:80px;padding:6px 4px">
+                  <option value="">M</option>
+                  <option value="m">m</option>
+                  <option value="7">7</option>
+                  <option value="maj7">maj7</option>
+                  <option value="m7">m7</option>
+                  <option value="9">9</option>
+                  <option value="maj9">maj9</option>
+                  <option value="m9">m9</option>
+                  <option value="add9">add9</option>
+                  <option value="11">11</option>
+                  <option value="maj11">maj11</option>
+                  <option value="13">13</option>
+                  <option value="m13">m13</option>
+                  <option value="sus2">sus2</option>
+                  <option value="sus4">sus4</option>
+                  <option value="dim">dim</option>
+                  <option value="dim7">dim7</option>
+                  <option value="aug">aug</option>
+                  <option value="6">6</option>
+                  <option value="m6">m6</option>
+                  <option value="m7b5">m7b5</option>
+                </select>
+                <button class="btn btn-accent" style="padding:6px 14px" onclick="addTensionChord()">+ Añadir</button>
+              </div>
             </div>
           </div>
 
@@ -1909,10 +1995,14 @@ E|----------------|"></textarea>
 
         <div>
           <div class="card">
-            <div class="card-title">Progresiones clásicas</div>
+            <div class="card-title">Progresiones de referencia</div>
             <div class="suggestions-box" style="background:var(--bg3)">
               <div class="suggestion-title">Populares</div>
               <div id="suggestion-classic"></div>
+            </div>
+            <div class="suggestions-box" style="background:var(--bg3);margin-top:10px">
+              <div class="suggestion-title">Con tensiones</div>
+              <div id="suggestion-tension"></div>
             </div>
             <div class="suggestions-box" style="background:var(--bg3);margin-top:10px">
               <div class="suggestion-title">Jazz</div>
@@ -2367,51 +2457,179 @@ function playClick(accent=false) {
 // ACORDES
 // ══════════════════════════════════════
 const CHORD_DATA = [
-  { name:'C',     type:'mayor', notes:['C','E','G'],           frets:[null,3,2,0,1,0],  fingers:'x32010' },
-  { name:'Cm',    type:'menor', notes:['C','Eb','G'],          frets:[null,3,5,5,4,3],  fingers:'x35543' },
-  { name:'C7',    type:'7',     notes:['C','E','G','Bb'],      frets:[null,3,2,3,1,0],  fingers:'x32310' },
-  { name:'Cmaj7', type:'jazz',  notes:['C','E','G','B'],       frets:[null,3,2,0,0,0],  fingers:'x32000' },
-  { name:'Cm7',   type:'menor', notes:['C','Eb','G','Bb'],     frets:[null,3,5,3,4,3],  fingers:'x35343' },
-  { name:'Csus2', type:'sus',   notes:['C','D','G'],           frets:[null,3,0,0,1,3],  fingers:'x30013' },
-  { name:'Csus4', type:'sus',   notes:['C','F','G'],           frets:[null,3,3,0,1,1],  fingers:'x33011' },
-  { name:'D',     type:'mayor', notes:['D','F#','A'],          frets:[null,null,0,2,3,2],fingers:'xx0132' },
-  { name:'Dm',    type:'menor', notes:['D','F','A'],           frets:[null,null,0,2,3,1],fingers:'xx0231' },
-  { name:'D7',    type:'7',     notes:['D','F#','A','C'],      frets:[null,null,0,2,1,2],fingers:'xx0212' },
-  { name:'Dmaj7', type:'jazz',  notes:['D','F#','A','C#'],     frets:[null,null,0,2,2,2],fingers:'xx0222' },
-  { name:'Dm7',   type:'menor', notes:['D','F','A','C'],       frets:[null,null,0,2,1,1],fingers:'xx0211' },
-  { name:'Dsus2', type:'sus',   notes:['D','E','A'],           frets:[null,null,0,2,3,0],fingers:'xx0230' },
-  { name:'Dsus4', type:'sus',   notes:['D','G','A'],           frets:[null,null,0,2,3,3],fingers:'xx0233' },
-  { name:'E',     type:'mayor', notes:['E','G#','B'],          frets:[0,2,2,1,0,0],     fingers:'023100' },
-  { name:'Em',    type:'menor', notes:['E','G','B'],           frets:[0,2,2,0,0,0],     fingers:'023000' },
-  { name:'E7',    type:'7',     notes:['E','G#','B','D'],      frets:[0,2,0,1,0,0],     fingers:'020100' },
-  { name:'Emaj7', type:'jazz',  notes:['E','G#','B','D#'],     frets:[0,2,1,1,0,0],     fingers:'021100' },
-  { name:'Em7',   type:'menor', notes:['E','G','B','D'],       frets:[0,2,0,0,0,0],     fingers:'020000' },
-  { name:'F',     type:'mayor', notes:['F','A','C'],           frets:[1,3,3,2,1,1],     fingers:'134211' },
-  { name:'Fm',    type:'menor', notes:['F','Ab','C'],          frets:[1,3,3,1,1,1],     fingers:'134111' },
-  { name:'Fmaj7', type:'jazz',  notes:['F','A','C','E'],       frets:[null,null,3,2,1,0],fingers:'xx3210' },
-  { name:'G',     type:'mayor', notes:['G','B','D'],           frets:[3,2,0,0,0,3],     fingers:'320003' },
-  { name:'Gm',    type:'menor', notes:['G','Bb','D'],          frets:[3,5,5,3,3,3],     fingers:'355333' },
-  { name:'G7',    type:'7',     notes:['G','B','D','F'],       frets:[3,2,0,0,0,1],     fingers:'320001' },
-  { name:'Gmaj7', type:'jazz',  notes:['G','B','D','F#'],      frets:[3,2,0,0,0,2],     fingers:'320002' },
-  { name:'Gm7',   type:'menor', notes:['G','Bb','D','F'],      frets:[3,5,3,3,3,3],     fingers:'353333' },
-  { name:'A',     type:'mayor', notes:['A','C#','E'],          frets:[null,0,2,2,2,0],  fingers:'x02220' },
-  { name:'Am',    type:'menor', notes:['A','C','E'],           frets:[null,0,2,2,1,0],  fingers:'x02210' },
-  { name:'A7',    type:'7',     notes:['A','C#','E','G'],      frets:[null,0,2,0,2,0],  fingers:'x02020' },
-  { name:'Amaj7', type:'jazz',  notes:['A','C#','E','G#'],     frets:[null,0,2,1,2,0],  fingers:'x02120' },
-  { name:'Am7',   type:'menor', notes:['A','C','E','G'],       frets:[null,0,2,0,1,0],  fingers:'x02010' },
-  { name:'Asus2', type:'sus',   notes:['A','B','E'],           frets:[null,0,2,2,0,0],  fingers:'x02200' },
-  { name:'Asus4', type:'sus',   notes:['A','D','E'],           frets:[null,0,2,2,3,0],  fingers:'x02230' },
-  { name:'B',     type:'mayor', notes:['B','D#','F#'],         frets:[null,2,4,4,4,2],  fingers:'x24442' },
-  { name:'Bm',    type:'menor', notes:['B','D','F#'],          frets:[null,2,4,4,3,2],  fingers:'x24432' },
-  { name:'B7',    type:'7',     notes:['B','D#','F#','A'],     frets:[null,2,1,2,0,2],  fingers:'x21202' },
-  { name:'Bmaj7', type:'jazz',  notes:['B','D#','F#','A#'],    frets:[null,2,4,3,4,2],  fingers:'x24342' },
-  { name:'Bm7',   type:'menor', notes:['B','D','F#','A'],      frets:[null,2,0,2,0,2],  fingers:'x20202' },
-  { name:'Bdim',  type:'dim',   notes:['B','D','F'],           frets:[null,2,3,4,3,null],fingers:'x234x' },
-  { name:'Caug',  type:'aug',   notes:['C','E','G#'],          frets:[null,3,2,1,1,0],  fingers:'x32110' },
-  { name:'Daug',  type:'aug',   notes:['D','F#','A#'],         frets:[null,null,0,3,3,2],fingers:'xx0332' },
-  { name:'Edim',  type:'dim',   notes:['E','G','Bb'],          frets:[0,1,2,3,null,null],fingers:'012xxx' },
-  { name:'Am7b5', type:'jazz',  notes:['A','C','Eb','G'],      frets:[null,0,1,2,1,0],  fingers:'x01210' },
-  { name:'Dm7b5', type:'jazz',  notes:['D','F','Ab','C'],      frets:[null,null,0,1,1,1],fingers:'xx0111' },
+  // ── C ──
+  { root:'C',  name:'CM',     type:'mayor', notes:['C','E','G'],                frets:[null,3,2,0,1,0],    fingers:'x32010' },
+  { root:'C',  name:'Cm',     type:'menor', notes:['C','Eb','G'],               frets:[null,3,5,5,4,3],    fingers:'x35543' },
+  { root:'C',  name:'C7',     type:'7',     notes:['C','E','G','Bb'],           frets:[null,3,2,3,1,0],    fingers:'x32310' },
+  { root:'C',  name:'Cmaj7',  type:'jazz',  notes:['C','E','G','B'],            frets:[null,3,2,0,0,0],    fingers:'x32000' },
+  { root:'C',  name:'Cm7',    type:'menor', notes:['C','Eb','G','Bb'],          frets:[null,3,5,3,4,3],    fingers:'x35343' },
+  { root:'C',  name:'Csus2',  type:'sus',   notes:['C','D','G'],                frets:[null,3,0,0,1,3],    fingers:'x30013' },
+  { root:'C',  name:'Csus4',  type:'sus',   notes:['C','F','G'],                frets:[null,3,3,0,1,1],    fingers:'x33011' },
+  { root:'C',  name:'C9',     type:'9',     notes:['C','E','G','Bb','D'],       frets:[null,3,2,3,3,3],    fingers:'x32333' },
+  { root:'C',  name:'Cmaj9',  type:'9',     notes:['C','E','G','B','D'],        frets:[null,3,0,0,0,2],    fingers:'x30002' },
+  { root:'C',  name:'Cm9',    type:'9',     notes:['C','Eb','G','Bb','D'],      frets:[null,3,1,3,3,3],    fingers:'x31333' },
+  { root:'C',  name:'C11',    type:'11',    notes:['C','E','G','Bb','D','F'],   frets:[null,3,3,3,1,1],    fingers:'x33311' },
+  { root:'C',  name:'Cmaj11', type:'11',    notes:['C','E','G','B','D','F'],    frets:[null,3,2,0,1,0],    fingers:'x32010' },
+  { root:'C',  name:'C13',    type:'13',    notes:['C','E','G','Bb','D','A'],   frets:[null,3,2,3,3,5],    fingers:'x32335' },
+  { root:'C',  name:'Cdim',   type:'dim',   notes:['C','Eb','Gb'],              frets:[null,3,4,5,3,null], fingers:'x345x' },
+  { root:'C',  name:'Cdim7',  type:'dim',   notes:['C','Eb','Gb','A'],          frets:[null,3,1,2,1,null], fingers:'x312x' },
+  { root:'C',  name:'Caug',   type:'aug',   notes:['C','E','G#'],               frets:[null,3,2,1,1,0],    fingers:'x32110' },
+  { root:'C',  name:'C6',     type:'jazz',  notes:['C','E','G','A'],            frets:[null,3,2,2,1,0],    fingers:'x32210' },
+  { root:'C',  name:'Cm6',    type:'jazz',  notes:['C','Eb','G','A'],           frets:[null,3,5,5,5,5],    fingers:'x35555' },
+
+  // ── C# / Db ──
+  { root:'C#', name:'C#M',    type:'mayor', notes:['C#','F','G#'],              frets:[null,4,3,1,2,1],    fingers:'x43121' },
+  { root:'C#', name:'C#m',    type:'menor', notes:['C#','E','G#'],              frets:[null,4,6,6,5,4],    fingers:'x46654' },
+  { root:'C#', name:'C#7',    type:'7',     notes:['C#','F','G#','B'],          frets:[null,4,3,4,2,1],    fingers:'x43421' },
+  { root:'C#', name:'C#maj7', type:'jazz',  notes:['C#','F','G#','C'],          frets:[null,4,3,1,1,1],    fingers:'x43111' },
+  { root:'C#', name:'C#m7',   type:'menor', notes:['C#','E','G#','B'],          frets:[null,4,6,4,5,4],    fingers:'x46454' },
+  { root:'C#', name:'C#9',    type:'9',     notes:['C#','F','G#','B','D#'],     frets:[null,4,3,4,4,4],    fingers:'x43444' },
+  { root:'C#', name:'C#dim',  type:'dim',   notes:['C#','E','G'],               frets:[null,4,5,6,4,null], fingers:'x456x' },
+
+  // ── D ──
+  { root:'D',  name:'DM',     type:'mayor', notes:['D','F#','A'],               frets:[null,null,0,2,3,2], fingers:'xx0132' },
+  { root:'D',  name:'Dm',     type:'menor', notes:['D','F','A'],                frets:[null,null,0,2,3,1], fingers:'xx0231' },
+  { root:'D',  name:'D7',     type:'7',     notes:['D','F#','A','C'],           frets:[null,null,0,2,1,2], fingers:'xx0212' },
+  { root:'D',  name:'Dmaj7',  type:'jazz',  notes:['D','F#','A','C#'],          frets:[null,null,0,2,2,2], fingers:'xx0222' },
+  { root:'D',  name:'Dm7',    type:'menor', notes:['D','F','A','C'],            frets:[null,null,0,2,1,1], fingers:'xx0211' },
+  { root:'D',  name:'Dsus2',  type:'sus',   notes:['D','E','A'],                frets:[null,null,0,2,3,0], fingers:'xx0230' },
+  { root:'D',  name:'Dsus4',  type:'sus',   notes:['D','G','A'],                frets:[null,null,0,2,3,3], fingers:'xx0233' },
+  { root:'D',  name:'D9',     type:'9',     notes:['D','F#','A','C','E'],       frets:[null,null,0,2,1,0], fingers:'xx0210' },
+  { root:'D',  name:'Dmaj9',  type:'9',     notes:['D','F#','A','C#','E'],      frets:[null,null,4,2,2,2], fingers:'xx4222' },
+  { root:'D',  name:'Dm9',    type:'9',     notes:['D','F','A','C','E'],        frets:[null,null,0,2,1,0], fingers:'xx0210' },
+  { root:'D',  name:'D11',    type:'11',    notes:['D','F#','A','C','E','G'],   frets:[null,null,0,2,1,3], fingers:'xx0213' },
+  { root:'D',  name:'D13',    type:'13',    notes:['D','F#','A','C','B'],       frets:[null,null,0,2,1,4], fingers:'xx0214' },
+  { root:'D',  name:'Dadd9',  type:'9',     notes:['D','F#','A','E'],           frets:[null,null,0,2,3,0], fingers:'xx0230' },
+  { root:'D',  name:'Ddim',   type:'dim',   notes:['D','F','Ab'],               frets:[null,null,0,1,0,1], fingers:'xx0101' },
+  { root:'D',  name:'Daug',   type:'aug',   notes:['D','F#','A#'],              frets:[null,null,0,3,3,2], fingers:'xx0332' },
+  { root:'D',  name:'D6',     type:'jazz',  notes:['D','F#','A','B'],           frets:[null,null,0,2,0,2], fingers:'xx0202' },
+
+  // ── Eb ──
+  { root:'Eb', name:'EbM',    type:'mayor', notes:['Eb','G','Bb'],              frets:[null,null,1,3,4,3], fingers:'xx1343' },
+  { root:'Eb', name:'Ebm',    type:'menor', notes:['Eb','Gb','Bb'],             frets:[null,null,1,3,4,2], fingers:'xx1342' },
+  { root:'Eb', name:'Eb7',    type:'7',     notes:['Eb','G','Bb','Db'],         frets:[null,null,1,3,2,3], fingers:'xx1323' },
+  { root:'Eb', name:'Ebmaj7', type:'jazz',  notes:['Eb','G','Bb','D'],          frets:[null,null,1,3,3,3], fingers:'xx1333' },
+  { root:'Eb', name:'Ebm7',   type:'menor', notes:['Eb','Gb','Bb','Db'],        frets:[null,null,1,3,2,2], fingers:'xx1322' },
+  { root:'Eb', name:'Eb9',    type:'9',     notes:['Eb','G','Bb','Db','F'],     frets:[null,null,1,0,2,1], fingers:'xx1021' },
+
+  // ── E ──
+  { root:'E',  name:'EM',     type:'mayor', notes:['E','G#','B'],               frets:[0,2,2,1,0,0],       fingers:'023100' },
+  { root:'E',  name:'Em',     type:'menor', notes:['E','G','B'],                frets:[0,2,2,0,0,0],       fingers:'023000' },
+  { root:'E',  name:'E7',     type:'7',     notes:['E','G#','B','D'],           frets:[0,2,0,1,0,0],       fingers:'020100' },
+  { root:'E',  name:'Emaj7',  type:'jazz',  notes:['E','G#','B','D#'],          frets:[0,2,1,1,0,0],       fingers:'021100' },
+  { root:'E',  name:'Em7',    type:'menor', notes:['E','G','B','D'],            frets:[0,2,0,0,0,0],       fingers:'020000' },
+  { root:'E',  name:'Esus2',  type:'sus',   notes:['E','F#','B'],               frets:[0,2,2,4,0,0],       fingers:'022400' },
+  { root:'E',  name:'Esus4',  type:'sus',   notes:['E','A','B'],                frets:[0,2,2,2,0,0],       fingers:'022200' },
+  { root:'E',  name:'E9',     type:'9',     notes:['E','G#','B','D','F#'],      frets:[0,2,0,1,0,2],       fingers:'020102' },
+  { root:'E',  name:'Emaj9',  type:'9',     notes:['E','G#','B','D#','F#'],     frets:[0,2,1,1,0,2],       fingers:'021102' },
+  { root:'E',  name:'Em9',    type:'9',     notes:['E','G','B','D','F#'],       frets:[0,2,0,0,3,0],       fingers:'020030' },
+  { root:'E',  name:'E11',    type:'11',    notes:['E','G#','B','D','F#','A'],  frets:[0,2,0,2,0,0],       fingers:'020200' },
+  { root:'E',  name:'E13',    type:'13',    notes:['E','G#','B','D','F#','C#'], frets:[0,2,0,1,2,2],       fingers:'020122' },
+  { root:'E',  name:'Edim',   type:'dim',   notes:['E','G','Bb'],               frets:[0,1,2,3,null,null], fingers:'012xxx' },
+  { root:'E',  name:'Eaug',   type:'aug',   notes:['E','G#','C'],               frets:[0,3,2,1,1,0],       fingers:'032110' },
+  { root:'E',  name:'E6',     type:'jazz',  notes:['E','G#','B','C#'],          frets:[0,2,2,1,2,0],       fingers:'022120' },
+
+  // ── F ──
+  { root:'F',  name:'FM',     type:'mayor', notes:['F','A','C'],                frets:[1,3,3,2,1,1],       fingers:'134211' },
+  { root:'F',  name:'Fm',     type:'menor', notes:['F','Ab','C'],               frets:[1,3,3,1,1,1],       fingers:'134111' },
+  { root:'F',  name:'F7',     type:'7',     notes:['F','A','C','Eb'],           frets:[1,3,1,2,1,1],       fingers:'131211' },
+  { root:'F',  name:'Fmaj7',  type:'jazz',  notes:['F','A','C','E'],            frets:[null,null,3,2,1,0], fingers:'xx3210' },
+  { root:'F',  name:'Fm7',    type:'menor', notes:['F','Ab','C','Eb'],          frets:[1,3,1,1,1,1],       fingers:'131111' },
+  { root:'F',  name:'Fsus2',  type:'sus',   notes:['F','G','C'],                frets:[null,null,3,0,1,1], fingers:'xx3011' },
+  { root:'F',  name:'Fsus4',  type:'sus',   notes:['F','Bb','C'],               frets:[1,3,3,3,1,1],       fingers:'133311' },
+  { root:'F',  name:'F9',     type:'9',     notes:['F','A','C','Eb','G'],       frets:[1,3,1,2,1,3],       fingers:'131213' },
+  { root:'F',  name:'Fmaj9',  type:'9',     notes:['F','A','C','E','G'],        frets:[null,null,3,0,1,0], fingers:'xx3010' },
+  { root:'F',  name:'Fm9',    type:'9',     notes:['F','Ab','C','Eb','G'],      frets:[1,3,1,1,1,3],       fingers:'131113' },
+  { root:'F',  name:'F11',    type:'11',    notes:['F','A','C','Eb','G','Bb'],  frets:[1,1,1,2,1,1],       fingers:'111211' },
+  { root:'F',  name:'F13',    type:'13',    notes:['F','A','C','Eb','G','D'],   frets:[1,3,1,2,3,3],       fingers:'131233' },
+  { root:'F',  name:'Fdim',   type:'dim',   notes:['F','Ab','B'],               frets:[1,2,3,4,null,null], fingers:'1234xx' },
+
+  // ── F# ──
+  { root:'F#', name:'F#M',    type:'mayor', notes:['F#','A#','C#'],             frets:[2,4,4,3,2,2],       fingers:'244322' },
+  { root:'F#', name:'F#m',    type:'menor', notes:['F#','A','C#'],              frets:[2,4,4,2,2,2],       fingers:'244222' },
+  { root:'F#', name:'F#7',    type:'7',     notes:['F#','A#','C#','E'],         frets:[2,4,2,3,2,2],       fingers:'242322' },
+  { root:'F#', name:'F#maj7', type:'jazz',  notes:['F#','A#','C#','F'],         frets:[2,4,3,3,2,2],       fingers:'243322' },
+  { root:'F#', name:'F#m7',   type:'menor', notes:['F#','A','C#','E'],          frets:[2,4,2,2,2,2],       fingers:'242222' },
+  { root:'F#', name:'F#9',    type:'9',     notes:['F#','A#','C#','E','G#'],    frets:[2,4,2,3,2,4],       fingers:'242324' },
+  { root:'F#', name:'F#dim',  type:'dim',   notes:['F#','A','C'],               frets:[2,3,4,5,null,null], fingers:'2345xx' },
+
+  // ── G ──
+  { root:'G',  name:'GM',     type:'mayor', notes:['G','B','D'],                frets:[3,2,0,0,0,3],       fingers:'320003' },
+  { root:'G',  name:'Gm',     type:'menor', notes:['G','Bb','D'],               frets:[3,5,5,3,3,3],       fingers:'355333' },
+  { root:'G',  name:'G7',     type:'7',     notes:['G','B','D','F'],            frets:[3,2,0,0,0,1],       fingers:'320001' },
+  { root:'G',  name:'Gmaj7',  type:'jazz',  notes:['G','B','D','F#'],           frets:[3,2,0,0,0,2],       fingers:'320002' },
+  { root:'G',  name:'Gm7',    type:'menor', notes:['G','Bb','D','F'],           frets:[3,5,3,3,3,3],       fingers:'353333' },
+  { root:'G',  name:'Gsus2',  type:'sus',   notes:['G','A','D'],                frets:[3,0,0,0,3,3],       fingers:'300033' },
+  { root:'G',  name:'Gsus4',  type:'sus',   notes:['G','C','D'],                frets:[3,3,0,0,1,3],       fingers:'330013' },
+  { root:'G',  name:'G9',     type:'9',     notes:['G','B','D','F','A'],        frets:[3,2,0,0,0,0],       fingers:'320000' },
+  { root:'G',  name:'Gmaj9',  type:'9',     notes:['G','B','D','F#','A'],       frets:[3,null,0,0,0,0],    fingers:'3x0000' },
+  { root:'G',  name:'Gm9',    type:'9',     notes:['G','Bb','D','F','A'],       frets:[3,5,3,3,3,5],       fingers:'353335' },
+  { root:'G',  name:'G11',    type:'11',    notes:['G','B','D','F','A','C'],    frets:[3,2,0,0,1,1],       fingers:'320011' },
+  { root:'G',  name:'G13',    type:'13',    notes:['G','B','D','F','A','E'],    frets:[3,2,0,0,0,2],       fingers:'320002' },
+  { root:'G',  name:'Gadd9',  type:'9',     notes:['G','B','D','A'],            frets:[3,2,0,2,0,3],       fingers:'320203' },
+  { root:'G',  name:'Gdim',   type:'dim',   notes:['G','Bb','Db'],              frets:[3,4,5,6,null,null], fingers:'3456xx' },
+  { root:'G',  name:'Gaug',   type:'aug',   notes:['G','B','D#'],               frets:[3,2,1,0,0,3],       fingers:'321003' },
+  { root:'G',  name:'G6',     type:'jazz',  notes:['G','B','D','E'],            frets:[3,2,0,0,0,0],       fingers:'320000' },
+
+  // ── Ab ──
+  { root:'Ab', name:'AbM',    type:'mayor', notes:['Ab','C','Eb'],              frets:[4,6,6,5,4,4],       fingers:'466544' },
+  { root:'Ab', name:'Abm',    type:'menor', notes:['Ab','B','Eb'],              frets:[4,6,6,4,4,4],       fingers:'466444' },
+  { root:'Ab', name:'Ab7',    type:'7',     notes:['Ab','C','Eb','Gb'],         frets:[4,6,4,5,4,4],       fingers:'464544' },
+  { root:'Ab', name:'Abmaj7', type:'jazz',  notes:['Ab','C','Eb','G'],          frets:[4,6,5,5,4,4],       fingers:'465544' },
+  { root:'Ab', name:'Abm7',   type:'menor', notes:['Ab','B','Eb','Gb'],         frets:[4,6,4,4,4,4],       fingers:'464444' },
+  { root:'Ab', name:'Ab9',    type:'9',     notes:['Ab','C','Eb','Gb','Bb'],    frets:[4,6,4,5,4,6],       fingers:'464546' },
+
+  // ── A ──
+  { root:'A',  name:'AM',     type:'mayor', notes:['A','C#','E'],               frets:[null,0,2,2,2,0],    fingers:'x02220' },
+  { root:'A',  name:'Am',     type:'menor', notes:['A','C','E'],                frets:[null,0,2,2,1,0],    fingers:'x02210' },
+  { root:'A',  name:'A7',     type:'7',     notes:['A','C#','E','G'],           frets:[null,0,2,0,2,0],    fingers:'x02020' },
+  { root:'A',  name:'Amaj7',  type:'jazz',  notes:['A','C#','E','G#'],          frets:[null,0,2,1,2,0],    fingers:'x02120' },
+  { root:'A',  name:'Am7',    type:'menor', notes:['A','C','E','G'],            frets:[null,0,2,0,1,0],    fingers:'x02010' },
+  { root:'A',  name:'Asus2',  type:'sus',   notes:['A','B','E'],                frets:[null,0,2,2,0,0],    fingers:'x02200' },
+  { root:'A',  name:'Asus4',  type:'sus',   notes:['A','D','E'],                frets:[null,0,2,2,3,0],    fingers:'x02230' },
+  { root:'A',  name:'A9',     type:'9',     notes:['A','C#','E','G','B'],       frets:[null,0,2,0,2,2],    fingers:'x02022' },
+  { root:'A',  name:'Amaj9',  type:'9',     notes:['A','C#','E','G#','B'],      frets:[null,0,2,1,2,2],    fingers:'x02122' },
+  { root:'A',  name:'Am9',    type:'9',     notes:['A','C','E','G','B'],        frets:[null,0,2,0,1,2],    fingers:'x02012' },
+  { root:'A',  name:'A11',    type:'11',    notes:['A','C#','E','G','B','D'],   frets:[null,0,0,0,2,0],    fingers:'x00020' },
+  { root:'A',  name:'A13',    type:'13',    notes:['A','C#','E','G','B','F#'],  frets:[null,0,2,0,2,4],    fingers:'x02024' },
+  { root:'A',  name:'Aadd9',  type:'9',     notes:['A','C#','E','B'],           frets:[null,0,2,4,2,0],    fingers:'x02420' },
+  { root:'A',  name:'Adim',   type:'dim',   notes:['A','C','Eb'],               frets:[null,0,1,2,1,null], fingers:'x012x' },
+  { root:'A',  name:'Adim7',  type:'dim',   notes:['A','C','Eb','F#'],          frets:[null,0,1,2,1,2],    fingers:'x01212' },
+  { root:'A',  name:'Aaug',   type:'aug',   notes:['A','C#','F'],               frets:[null,0,3,2,2,1],    fingers:'x03221' },
+  { root:'A',  name:'A6',     type:'jazz',  notes:['A','C#','E','F#'],          frets:[null,0,2,2,2,2],    fingers:'x02222' },
+  { root:'A',  name:'Am7b5',  type:'jazz',  notes:['A','C','Eb','G'],           frets:[null,0,1,2,1,0],    fingers:'x01210' },
+
+  // ── Bb ──
+  { root:'Bb', name:'BbM',    type:'mayor', notes:['Bb','D','F'],               frets:[null,1,3,3,3,1],    fingers:'x13331' },
+  { root:'Bb', name:'Bbm',    type:'menor', notes:['Bb','Db','F'],              frets:[null,1,3,3,2,1],    fingers:'x13321' },
+  { root:'Bb', name:'Bb7',    type:'7',     notes:['Bb','D','F','Ab'],          frets:[null,1,3,1,3,1],    fingers:'x13131' },
+  { root:'Bb', name:'Bbmaj7', type:'jazz',  notes:['Bb','D','F','A'],           frets:[null,1,3,2,3,1],    fingers:'x13231' },
+  { root:'Bb', name:'Bbm7',   type:'menor', notes:['Bb','Db','F','Ab'],         frets:[null,1,3,1,2,1],    fingers:'x13121' },
+  { root:'Bb', name:'Bb9',    type:'9',     notes:['Bb','D','F','Ab','C'],      frets:[null,1,3,1,3,3],    fingers:'x13133' },
+  { root:'Bb', name:'Bb11',   type:'11',    notes:['Bb','D','F','Ab','C','Eb'], frets:[null,1,1,1,3,1],    fingers:'x11131' },
+  { root:'Bb', name:'Bb13',   type:'13',    notes:['Bb','D','F','Ab','G'],      frets:[null,1,3,1,3,5],    fingers:'x13135' },
+  { root:'Bb', name:'Bbdim',  type:'dim',   notes:['Bb','Db','E'],              frets:[null,1,2,3,2,null], fingers:'x123x' },
+  { root:'Bb', name:'Bbaug',  type:'aug',   notes:['Bb','D','F#'],              frets:[null,1,0,3,3,2],    fingers:'x10332' },
+
+  // ── B ──
+  { root:'B',  name:'BM',     type:'mayor', notes:['B','D#','F#'],              frets:[null,2,4,4,4,2],    fingers:'x24442' },
+  { root:'B',  name:'Bm',     type:'menor', notes:['B','D','F#'],               frets:[null,2,4,4,3,2],    fingers:'x24432' },
+  { root:'B',  name:'B7',     type:'7',     notes:['B','D#','F#','A'],          frets:[null,2,1,2,0,2],    fingers:'x21202' },
+  { root:'B',  name:'Bmaj7',  type:'jazz',  notes:['B','D#','F#','A#'],         frets:[null,2,4,3,4,2],    fingers:'x24342' },
+  { root:'B',  name:'Bm7',    type:'menor', notes:['B','D','F#','A'],           frets:[null,2,0,2,0,2],    fingers:'x20202' },
+  { root:'B',  name:'Bsus2',  type:'sus',   notes:['B','C#','F#'],              frets:[null,2,4,4,2,2],    fingers:'x24422' },
+  { root:'B',  name:'Bsus4',  type:'sus',   notes:['B','E','F#'],               frets:[null,2,4,4,5,2],    fingers:'x24452' },
+  { root:'B',  name:'B9',     type:'9',     notes:['B','D#','F#','A','C#'],     frets:[null,2,1,2,2,2],    fingers:'x21222' },
+  { root:'B',  name:'Bmaj9',  type:'9',     notes:['B','D#','F#','A#','C#'],    frets:[null,2,4,3,4,4],    fingers:'x24344' },
+  { root:'B',  name:'Bm9',    type:'9',     notes:['B','D','F#','A','C#'],      frets:[null,2,0,2,2,2],    fingers:'x20222' },
+  { root:'B',  name:'B11',    type:'11',    notes:['B','D#','F#','A','C#','E'], frets:[null,2,1,2,0,0],    fingers:'x21200' },
+  { root:'B',  name:'B13',    type:'13',    notes:['B','D#','F#','A','C#','G#'],frets:[null,2,1,2,2,4],    fingers:'x21224' },
+  { root:'B',  name:'Bdim',   type:'dim',   notes:['B','D','F'],                frets:[null,2,3,4,3,null], fingers:'x234x' },
+  { root:'B',  name:'Bdim7',  type:'dim',   notes:['B','D','F','Ab'],           frets:[null,2,3,1,3,null], fingers:'x231x' },
+  { root:'B',  name:'Baug',   type:'aug',   notes:['B','D#','G'],               frets:[null,2,1,0,0,null], fingers:'x210x' },
+  { root:'B',  name:'B6',     type:'jazz',  notes:['B','D#','F#','G#'],         frets:[null,2,4,4,4,4],    fingers:'x24444' },
+  { root:'B',  name:'Bm7b5',  type:'jazz',  notes:['B','D','F','A'],            frets:[null,2,3,4,3,null], fingers:'x2343x' },
+  { root:'B',  name:'Dm7b5',  type:'jazz',  notes:['D','F','Ab','C'],           frets:[null,null,0,1,1,1], fingers:'xx0111' },
 ];
 
 function renderChordSvg(frets, svgEl, mini=false) {
@@ -2514,14 +2732,17 @@ function renderChordGrid(chords) {
   });
 }
 
-function filterChords(query) {
-  const q = (query || document.getElementById('chord-search').value).toLowerCase();
+function filterChords() {
+  const q = document.getElementById('chord-search').value.toLowerCase().trim();
   const type = document.getElementById('chord-filter-type').value;
   const root = document.getElementById('chord-filter-root').value;
   let chords = CHORD_DATA;
-  if (q) chords = chords.filter(c => c.name.toLowerCase().includes(q) || c.notes.some(n => n.toLowerCase().includes(q)));
+  if (q) chords = chords.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.notes.some(n => n.toLowerCase().includes(q))
+  );
   if (type) chords = chords.filter(c => c.type === type);
-  if (root) chords = chords.filter(c => c.name.startsWith(root));
+  if (root) chords = chords.filter(c => c.root === root);
   renderChordGrid(chords);
 }
 
@@ -2549,30 +2770,186 @@ renderChordGrid(CHORD_DATA);
 // ══════════════════════════════════════
 // ESCALAS
 // ══════════════════════════════════════
-const SCALES = {
-  major:          { intervals:[0,2,4,5,7,9,11], name:'Mayor', degrees:['I','II','III','IV','V','VI','VII'] },
-  natural_minor:  { intervals:[0,2,3,5,7,8,10], name:'Menor Natural', degrees:['i','ii°','bIII','iv','v','bVI','bVII'] },
-  harmonic_minor: { intervals:[0,2,3,5,7,8,11], name:'Menor Armónica', degrees:['i','ii°','bIII','iv','V','bVI','VII°'] },
-  melodic_minor:  { intervals:[0,2,3,5,7,9,11], name:'Menor Melódica', degrees:['i','ii','bIII+','IV','V','vi°','vii°'] },
-  pentatonic_major:{ intervals:[0,2,4,7,9],     name:'Pentatónica Mayor', degrees:['1','2','3','5','6'] },
-  pentatonic_minor:{ intervals:[0,3,5,7,10],    name:'Pentatónica Menor', degrees:['1','b3','4','5','b7'] },
-  blues:          { intervals:[0,3,5,6,7,10],   name:'Blues', degrees:['1','b3','4','#4','5','b7'] },
-  dorian:         { intervals:[0,2,3,5,7,9,10], name:'Dórico', degrees:['i','II','bIII','IV','v','vi°','bVII'] },
-  phrygian:       { intervals:[0,1,3,5,7,8,10], name:'Frigio', degrees:['i','bII','bIII','iv','v°','bVI','bVII'] },
-  lydian:         { intervals:[0,2,4,6,7,9,11], name:'Lidio', degrees:['I','II','III','#IV','V','VI','VII'] },
-  mixolydian:     { intervals:[0,2,4,5,7,9,10], name:'Mixolidio', degrees:['I','II','III','IV','V','VI','bVII'] },
-  locrian:        { intervals:[0,1,3,5,6,8,10], name:'Locrio', degrees:['i°','bII','bIII','iv','bV','bVI','bVII'] },
-  whole_tone:     { intervals:[0,2,4,6,8,10],   name:'Tonos enteros', degrees:['1','2','3','#4','#5','b7'] },
-  diminished:     { intervals:[0,2,3,5,6,8,9,11],name:'Disminuida', degrees:['1','2','b3','4','b5','b6','6','7'] },
-  chromatic:      { intervals:[0,1,2,3,4,5,6,7,8,9,10,11], name:'Cromática', degrees:['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'] },
+// Chord quality helpers for diatonic chords
+// Format: chord suffixes per scale degree
+const SCALE_CHORD_QUALITIES = {
+  major:           ['M','m','m','M','M','m','dim'],
+  natural_minor:   ['m','dim','M','m','m','M','M'],
+  harmonic_minor:  ['m','dim','M','m','M','M','dim7'],
+  melodic_minor:   ['m','m','Maug','M','M','dim','dim'],
+  dorian:          ['m','m','M','M','m','dim','M'],
+  phrygian:        ['m','M','M','m','dim','M','m'],
+  lydian:          ['M','M','m','dim','M','m','m'],
+  mixolydian:      ['M','m','dim','M','m','m','M'],
+  locrian:         ['dim','M','m','m','M','M','m'],
+  phrygian_dom:    ['M','M','dim','m','dim','M','m'],
+  lydian_dom:      ['M','M','m','dim','m','m','dim'],
 };
 
-const OPEN_TUNING = [4, 11, 7, 2, 9, 4]; // E B G D A E (midi semitones from C)
-// Actually in semitones: E2=40, A2=45, D3=50, G3=55, B3=59, E4=64
-const STRING_MIDI = [40, 45, 50, 55, 59, 64]; // low E to high E
+const SCALES = {
+  // ── Básicas ──
+  major: {
+    intervals: [0,2,4,5,7,9,11],
+    name: 'Mayor (Jónica)',
+    degrees: ['I','ii','iii','IV','V','vi','vii°'],
+    chordQualities: SCALE_CHORD_QUALITIES.major,
+    description: 'La escala más usada. Sonido brillante y alegre.',
+  },
+  natural_minor: {
+    intervals: [0,2,3,5,7,8,10],
+    name: 'Menor Natural (Eólica)',
+    degrees: ['i','ii°','bIII','iv','v','bVI','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.natural_minor,
+    description: 'Relativa menor de la escala mayor. Base del rock y pop melancólico.',
+  },
+  harmonic_minor: {
+    intervals: [0,2,3,5,7,8,11],
+    name: 'Menor Armónica',
+    degrees: ['i','ii°','bIII+','iv','V','bVI','vii°'],
+    chordQualities: SCALE_CHORD_QUALITIES.harmonic_minor,
+    description: 'Menor natural con 7ª mayor. El V mayor da sensación de resolución.',
+  },
+  melodic_minor: {
+    intervals: [0,2,3,5,7,9,11],
+    name: 'Menor Melódica',
+    degrees: ['i','ii','bIII+','IV','V','vi°','vii°'],
+    chordQualities: SCALE_CHORD_QUALITIES.melodic_minor,
+    description: 'Menor con 6ª y 7ª mayores en sentido ascendente.',
+  },
+  pentatonic_major: {
+    intervals: [0,2,4,7,9],
+    name: 'Pentatónica Mayor',
+    degrees: ['1','2','3','5','6'],
+    chordQualities: null,
+    description: 'Pentatónica brillante. Muy usada en country, blues y rock.',
+  },
+  pentatonic_minor: {
+    intervals: [0,3,5,7,10],
+    name: 'Pentatónica Menor',
+    degrees: ['1','b3','4','5','b7'],
+    chordQualities: null,
+    description: 'La más tocada en rock, blues y metal. 5 notas esenciales.',
+  },
+  blues: {
+    intervals: [0,3,5,6,7,10],
+    name: 'Blues',
+    degrees: ['1','b3','4','b5','5','b7'],
+    chordQualities: null,
+    description: 'Pentatónica menor + blue note (b5). El alma del blues.',
+  },
+  // ── Los 7 Modos Griegos ──
+  ionian: {
+    intervals: [0,2,4,5,7,9,11],
+    name: 'Jónico (= Mayor)',
+    degrees: ['I','ii','iii','IV','V','vi','vii°'],
+    chordQualities: SCALE_CHORD_QUALITIES.major,
+    description: 'Modo I. Idéntico a la escala mayor. Brillante y estable.',
+  },
+  dorian: {
+    intervals: [0,2,3,5,7,9,10],
+    name: 'Dórico',
+    degrees: ['i','ii','bIII','IV','v','vi°','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.dorian,
+    description: 'Modo II. Menor con 6ª mayor. Base del jazz fusion y funk.',
+  },
+  phrygian: {
+    intervals: [0,1,3,5,7,8,10],
+    name: 'Frigio',
+    degrees: ['i','bII','bIII','iv','v°','bVI','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.phrygian,
+    description: 'Modo III. Oscuro, con b2. Base del metal y flamenco.',
+  },
+  lydian: {
+    intervals: [0,2,4,6,7,9,11],
+    name: 'Lidio',
+    degrees: ['I','II','III','#IV','V','vi','vii°'],
+    chordQualities: SCALE_CHORD_QUALITIES.lydian,
+    description: 'Modo IV. Mayor con #4. Sonido etéreo, usado en jazz y cine.',
+  },
+  mixolydian: {
+    intervals: [0,2,4,5,7,9,10],
+    name: 'Mixolidio',
+    degrees: ['I','ii','iii°','IV','v','vi','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.mixolydian,
+    description: 'Modo V. Mayor con b7. El modo del blues y el rock clásico.',
+  },
+  aeolian: {
+    intervals: [0,2,3,5,7,8,10],
+    name: 'Eólico (= Menor Natural)',
+    degrees: ['i','ii°','bIII','iv','v','bVI','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.natural_minor,
+    description: 'Modo VI. Igual que la menor natural. El modo más oscuro clásico.',
+  },
+  locrian: {
+    intervals: [0,1,3,5,6,8,10],
+    name: 'Locrio',
+    degrees: ['i°','bII','bIII','iv','bV','bVI','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.locrian,
+    description: 'Modo VII. El más disonante. Poco usado excepto en metal.',
+  },
+  // ── Otros modos / exóticas ──
+  phrygian_dom: {
+    intervals: [0,1,4,5,7,8,10],
+    name: 'Frigio Dominante',
+    degrees: ['I','bII','III','IV','v°','bVI','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.phrygian_dom,
+    description: 'Frigio con 3ª mayor. Sonido flamenco y oriental.',
+  },
+  lydian_dom: {
+    intervals: [0,2,4,6,7,9,10],
+    name: 'Lidio Dominante',
+    degrees: ['I','II','III','#IV','V','vi°','bVII'],
+    chordQualities: SCALE_CHORD_QUALITIES.lydian_dom,
+    description: 'Lidio con b7. Favorito del jazz moderno y fusion.',
+  },
+  whole_tone: {
+    intervals: [0,2,4,6,8,10],
+    name: 'Tonos enteros',
+    degrees: ['1','2','3','#4','#5','b7'],
+    chordQualities: null,
+    description: 'Solo 6 notas equidistantes. Sonido etéreo e indefinido.',
+  },
+  diminished: {
+    intervals: [0,2,3,5,6,8,9,11],
+    name: 'Disminuida (semitono-tono)',
+    degrees: ['1','2','b3','4','b5','b6','6','7'],
+    chordQualities: null,
+    description: '8 notas alternando semitono y tono. Jazz y metal.',
+  },
+  chromatic: {
+    intervals: [0,1,2,3,4,5,6,7,8,9,10,11],
+    name: 'Cromática',
+    degrees: ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'],
+    chordQualities: null,
+    description: 'Las 12 notas. Referencia teórica y ornamentación.',
+  },
+};
+
+// String open notes in semitones from C (MIDI mod 12): E=4 A=9 D=2 G=7 B=11 E=4
+const STRING_MIDI = [40, 45, 50, 55, 59, 64]; // low E to high E (actual MIDI numbers)
 
 function noteAtFret(stringIdx, fret) {
   return (STRING_MIDI[stringIdx] + fret) % 12;
+}
+
+// 5 box positions for pentatonic/7-note scales
+// Each position is [loFret, hiFret] relative to root on low E
+function getPositionRange(rootMidi, view, scaleIntervals) {
+  // Find root occurrences on low E string (MIDI 40)
+  // Low E string: fret F where (40+F)%12 === rootMidi
+  const loERoot = ((rootMidi - 40) % 12 + 12) % 12;
+  // Positions starting from these roots:
+  const positions = [loERoot, loERoot+3, loERoot+5, loERoot+7, loERoot+10].map(p => p % 12 + (p < 0 ? 12 : 0));
+  // Map to actual fret windows
+  const windows = positions.map(start => ({
+    lo: start === 0 ? 0 : start,
+    hi: start + 4
+  }));
+
+  if (view === 'full') return { lo: 0, hi: 15 };
+  const idx = parseInt(view.replace('pos','')) - 1;
+  const base = windows[idx] || windows[0];
+  return { lo: Math.max(0, base.lo - 1), hi: base.hi + 1 };
 }
 
 function renderScale() {
@@ -2584,120 +2961,156 @@ function renderScale() {
 
   const rootMidi = NOTE_NAMES.indexOf(rootName);
   const scaleNotes = scale.intervals.map(i => (rootMidi + i) % 12);
+  const range = getPositionRange(rootMidi, view, scale.intervals);
+
+  const numFrets = view === 'full' ? 15 : (range.hi - range.lo + 1);
+  const startFret = view === 'full' ? 0 : range.lo;
+  const endFret = view === 'full' ? 15 : range.hi;
 
   const svg = document.getElementById('fretboard-svg');
   svg.innerHTML = '';
 
-  const numFrets = 15;
-  const padL = 30, padT = 25;
-  const fretW = 46, strH = 26;
-  const W = padL + numFrets * fretW + 20;
-  const H = padT + 6 * strH + 20;
+  const padL = 36, padT = 28;
+  const fretW = 48, strH = 28;
+  const displayFrets = endFret - startFret + 1;
+  const W = padL + displayFrets * fretW + 20;
+  const H = padT + 6 * strH + 24;
 
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-  // Fret markers
-  [3,5,7,9,12].forEach(f => {
-    const x = padL + f * fretW - fretW / 2;
-    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('cx', x); circle.setAttribute('cy', H - 10);
-    circle.setAttribute('r', 4); circle.setAttribute('fill', '#2a2a38');
-    svg.appendChild(circle);
+  // Fret position markers (inlays)
+  [3,5,7,9,12,15].forEach(f => {
+    if (f < startFret || f > endFret) return;
+    const xpos = padL + (f - startFret) * fretW - fretW/2;
     if (f === 12) {
-      const c2 = circle.cloneNode();
-      c2.setAttribute('cx', x + 8); svg.appendChild(c2);
+      [H-14, H-6].forEach(yy => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx', xpos); c.setAttribute('cy', yy);
+        c.setAttribute('r', 3); c.setAttribute('fill','#2a2a38');
+        svg.appendChild(c);
+      });
+    } else {
+      const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx', xpos); c.setAttribute('cy', H-10);
+      c.setAttribute('r', 3.5); c.setAttribute('fill','#2a2a38');
+      svg.appendChild(c);
     }
   });
 
-  // Fret lines
-  for (let f = 0; f <= numFrets; f++) {
-    const x = padL + f * fretW;
+  // Fret lines and numbers
+  for (let f = startFret; f <= endFret; f++) {
+    const x = padL + (f - startFret) * fretW;
     const line = document.createElementNS('http://www.w3.org/2000/svg','line');
     line.setAttribute('x1', x); line.setAttribute('y1', padT);
     line.setAttribute('x2', x); line.setAttribute('y2', padT + 5 * strH);
-    line.setAttribute('stroke', f === 0 ? '#e8e8f0' : '#2a2a38');
-    line.setAttribute('stroke-width', f === 0 ? 4 : 1);
+    line.setAttribute('stroke', f === 0 ? '#d0d0e0' : '#2a2a38');
+    line.setAttribute('stroke-width', f === 0 ? 5 : 1);
     svg.appendChild(line);
 
     if (f > 0) {
       const t = document.createElementNS('http://www.w3.org/2000/svg','text');
-      t.setAttribute('x', x - fretW/2); t.setAttribute('y', padT - 8);
+      t.setAttribute('x', x - fretW/2); t.setAttribute('y', padT - 10);
       t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#5c5c78');
       t.setAttribute('font-size',10); t.setAttribute('font-family','DM Mono,monospace');
       t.textContent = f; svg.appendChild(t);
     }
   }
 
-  // String lines + notes
+  // String lines and note dots
   for (let s = 0; s < 6; s++) {
     const y = padT + (5 - s) * strH;
+    const thick = [2.5, 2.2, 1.8, 1.4, 1.1, 0.9][s];
     const line = document.createElementNS('http://www.w3.org/2000/svg','line');
     line.setAttribute('x1', padL); line.setAttribute('y1', y);
-    line.setAttribute('x2', padL + numFrets * fretW); line.setAttribute('y2', y);
-    line.setAttribute('stroke', '#3a3a50'); line.setAttribute('stroke-width', s === 0 ? 2.5 : 1.5 - s*0.1);
+    line.setAttribute('x2', padL + displayFrets * fretW); line.setAttribute('y2', y);
+    line.setAttribute('stroke', '#3a3a50'); line.setAttribute('stroke-width', thick);
     svg.appendChild(line);
 
+    // String name label
     const strLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
-    strLabel.setAttribute('x', padL - 14); strLabel.setAttribute('y', y + 4);
+    strLabel.setAttribute('x', padL - 18); strLabel.setAttribute('y', y + 4);
     strLabel.setAttribute('text-anchor','middle'); strLabel.setAttribute('fill','#9999b0');
     strLabel.setAttribute('font-size',11); strLabel.setAttribute('font-family','DM Mono,monospace');
     strLabel.textContent = ['E','A','D','G','B','E'][s];
     svg.appendChild(strLabel);
 
-    let startFret = 0, endFret = numFrets;
-    if (view === 'pos1') { startFret = 0; endFret = 4; }
-    else if (view === 'pos2') { startFret = 3; endFret = 7; }
-    else if (view === 'pos3') { startFret = 5; endFret = 9; }
-
     for (let f = startFret; f <= endFret; f++) {
       const note = noteAtFret(s, f);
       if (!scaleNotes.includes(note)) continue;
       const isRoot = note === rootMidi;
-      const x = padL + f * fretW - fretW / 2;
-      const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      circle.setAttribute('cx', x); circle.setAttribute('cy', y);
-      circle.setAttribute('r', 11);
-      circle.setAttribute('fill', isRoot ? '#e8c547' : '#3a3a50');
-      circle.setAttribute('stroke', isRoot ? '#e8c547' : '#54c97a');
-      circle.setAttribute('stroke-width', 1.5);
-      svg.appendChild(circle);
-
-      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
-      t.setAttribute('x', x); t.setAttribute('y', y + 4);
-      t.setAttribute('text-anchor','middle');
-      t.setAttribute('fill', isRoot ? '#0d0d0f' : '#e8e8f0');
-      t.setAttribute('font-size', 9); t.setAttribute('font-family','DM Mono,monospace');
-      t.setAttribute('font-weight','bold');
-      t.textContent = NOTE_NAMES[note];
-      svg.appendChild(t);
+      const x = padL + (f - startFret) * fretW - fretW / 2;
+      if (f === 0) {
+        // Open string — show above nut
+        const cx2 = padL - fretW * 0.25;
+        const circ = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circ.setAttribute('cx', cx2); circ.setAttribute('cy', y);
+        circ.setAttribute('r', 10);
+        circ.setAttribute('fill', isRoot ? '#e8c547' : '#3a3a50');
+        circ.setAttribute('stroke', isRoot ? '#e8c547' : '#54c97a');
+        circ.setAttribute('stroke-width', 1.5);
+        svg.appendChild(circ);
+        const t2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+        t2.setAttribute('x', cx2); t2.setAttribute('y', y + 4);
+        t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill', isRoot ? '#0d0d0f' : '#e8e8f0');
+        t2.setAttribute('font-size', 8); t2.setAttribute('font-family','DM Mono,monospace');
+        t2.setAttribute('font-weight','bold'); t2.textContent = NOTE_NAMES[note];
+        svg.appendChild(t2);
+      } else {
+        const circ = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circ.setAttribute('cx', x); circ.setAttribute('cy', y);
+        circ.setAttribute('r', 11);
+        circ.setAttribute('fill', isRoot ? '#e8c547' : '#1c2840');
+        circ.setAttribute('stroke', isRoot ? '#f0d870' : '#54c97a');
+        circ.setAttribute('stroke-width', isRoot ? 2 : 1.5);
+        svg.appendChild(circ);
+        const t2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+        t2.setAttribute('x', x); t2.setAttribute('y', y + 4);
+        t2.setAttribute('text-anchor','middle');
+        t2.setAttribute('fill', isRoot ? '#0d0d0f' : '#e8e8f0');
+        t2.setAttribute('font-size', 9); t2.setAttribute('font-family','DM Mono,monospace');
+        t2.setAttribute('font-weight','bold');
+        t2.textContent = NOTE_NAMES[note];
+        svg.appendChild(t2);
+      }
     }
   }
 
-  // Info
+  // Info panel
   const infoEl = document.getElementById('scale-info');
   const noteList = scale.intervals.map(i => NOTE_NAMES[(rootMidi + i) % 12]);
-  infoEl.innerHTML = `<b style="color:var(--accent)">${rootName} ${scale.name}</b><br>
-Notas: ${noteList.join(' — ')}<br>
-Intervalos: ${scale.intervals.join(' — ')}<br>
-Grados: ${scale.degrees.join(' — ')}`;
+  infoEl.innerHTML = `<span style="color:var(--accent);font-size:15px">${rootName} ${scale.name}</span><br><br>
+<span style="color:var(--text3)">Notas:</span> ${noteList.join(' — ')}<br>
+<span style="color:var(--text3)">Intervalos:</span> ${scale.intervals.join(' — ')}<br>
+<span style="color:var(--text3)">Grados:</span> ${scale.degrees.join(' — ')}<br><br>
+<span style="color:var(--text3);font-style:italic">${scale.description}</span>`;
 
   // Chords in key
   const chordsEl = document.getElementById('scale-chords');
-  if (scale.degrees && scale.degrees.length >= 7) {
-    chordsEl.innerHTML = scale.degrees.slice(0,7).map((deg, i) => {
-      const root = NOTE_NAMES[(rootMidi + scale.intervals[i]) % 12];
-      const isMinor = deg.charAt(0) === deg.charAt(0).toLowerCase() && deg.charAt(0) !== 'b';
-      const chordName = root + (isMinor ? 'm' : '');
-      return `<span class="chord-pill" style="cursor:pointer" onclick="openChordByName('${chordName}')">${deg}<br><small>${chordName}</small></span>`;
+  if (scale.chordQualities && scale.intervals.length >= 7) {
+    chordsEl.innerHTML = scale.degrees.map((deg, i) => {
+      const r = NOTE_NAMES[(rootMidi + scale.intervals[i]) % 12];
+      const q = scale.chordQualities[i] || '';
+      // Map quality suffix to display and chord lookup
+      const suffix = q === 'M' ? '' : q === 'm' ? 'm' : q === 'dim' ? 'dim' : q === 'dim7' ? 'dim7' : q === 'Maug' ? 'aug' : q === 'm7b5' ? 'm7b5' : q;
+      const display = r + suffix;
+      return `<div style="text-align:center">
+        <span style="font-family:var(--font-mono);font-size:9px;color:var(--text3);display:block">${deg}</span>
+        <span class="chord-pill" style="cursor:pointer;font-size:12px" onclick="navigate('chords');setTimeout(()=>searchChordByName('${display}'),150)">${display}</span>
+      </div>`;
     }).join('');
   } else {
-    chordsEl.innerHTML = '<span style="font-family:var(--font-mono);font-size:12px;color:var(--text3)">No disponible para esta escala</span>';
+    chordsEl.innerHTML = '<span style="font-family:var(--font-mono);font-size:12px;color:var(--text3)">No hay acordes diatónicos para esta escala.</span>';
   }
 }
 
 function openChordByName(name) {
-  const ch = CHORD_DATA.find(c => c.name === name);
+  const ch = CHORD_DATA.find(c => c.name === name || c.name === name + 'M');
   if (ch) { navigate('chords'); setTimeout(() => openChordModal(ch), 100); }
+}
+
+function searchChordByName(name) {
+  document.getElementById('chord-search').value = name;
+  filterChords();
 }
 
 renderScale();
@@ -2790,7 +3203,6 @@ function renderSongsGrid() {
         <div style="font-family:var(--font-mono);font-size:12px;color:var(--text3)">${song.key || ''} · ${song.bpm || ''} BPM</div>
         <div class="song-card-meta">
           <span class="badge ${statusBadge}">${statusLabel}</span>
-          ${(song.tags || []).map(t => `<span class="badge">${t}</span>`).join('')}
         </div>
         <div class="song-card-actions">
           <div class="icon-btn" onclick="event.stopPropagation();editSong('${song.id}')">✏️</div>
@@ -2800,8 +3212,6 @@ function renderSongsGrid() {
       card.onclick = () => editSong(song.id);
       grid.appendChild(card);
     });
-
-  document.getElementById('stat-songs').textContent = state.songs.length;
 }
 
 function filterSongs(query) {
@@ -2817,12 +3227,13 @@ function openNewSong() {
     status: 'idea',
     tags: [],
     sections: [
-      { type: 'verso', chords: 'Am F C G', label: 'Verso 1' },
-      { type: 'estribillo', chords: 'F C G Am', label: 'Estribillo' },
+      { type: 'intro',      chords: '',          bars: 4, notes: '' },
+      { type: 'verso',      chords: 'Am F C G',  bars: 8, notes: '' },
+      { type: 'estribillo', chords: 'F C G Am',  bars: 8, notes: '' },
     ],
-    lyrics: '',
-    tab: '',
-    chordChart: '',
+    lyrics: LYRICS_TEMPLATE,
+    tab: TAB_TEMPLATE,
+    chordChart: CHART_TEMPLATE,
     notes: '',
     createdAt: new Date().toISOString(),
   };
@@ -2830,6 +3241,29 @@ function openNewSong() {
   saveSongs();
   editSong(song.id);
 }
+
+const LYRICS_TEMPLATE = `Verso 1:
+
+
+Estribillo:
+
+
+Verso 2:
+
+
+Outro:
+`;
+
+const TAB_TEMPLATE = `e|----------------|----------------|
+B|----------------|----------------|
+G|----------------|----------------|
+D|----------------|----------------|
+A|----------------|----------------|
+E|----------------|----------------|`;
+
+const CHART_TEMPLATE = `| Am  | F   | C   | G   |
+| Am  | F   | C   | G   |
+| F   | C   | G   | Am  |`;
 
 function editSong(id) {
   const song = state.songs.find(s => s.id === id);
@@ -2839,20 +3273,23 @@ function editSong(id) {
   document.getElementById('transpose-count').textContent = '0';
 
   document.getElementById('editor-title').value = song.title || '';
-  document.getElementById('editor-key').value = song.key || 'Am';
   document.getElementById('editor-bpm').value = song.bpm || 120;
   document.getElementById('editor-status').value = song.status || 'idea';
   document.getElementById('editor-notes').value = song.notes || '';
-  document.getElementById('editor-lyrics').value = song.lyrics || '';
-  document.getElementById('editor-tab-text').value = song.tab || '';
-  document.getElementById('editor-chord-text').value = song.chordChart || '';
 
-  // Tags
-  document.querySelectorAll('#editor-tags .tag').forEach(t => {
-    t.classList.toggle('selected', (song.tags || []).includes(t.textContent));
-  });
+  // Key (all 24 options now available)
+  const keyEl = document.getElementById('editor-key');
+  keyEl.value = song.key || 'Am';
+  // If stored key not found in options, default to Am
+  if (!keyEl.value) keyEl.value = 'Am';
+
+  // Textareas: use saved content, or template if new/empty
+  document.getElementById('editor-lyrics').value   = song.lyrics    || LYRICS_TEMPLATE;
+  document.getElementById('editor-tab-text').value = song.tab       || TAB_TEMPLATE;
+  document.getElementById('editor-chord-text').value = song.chordChart || CHART_TEMPLATE;
 
   renderStructureEditor(song.sections || []);
+  renderDiatonicChords(keyEl.value);
 
   document.getElementById('songs-list-view').style.display = 'none';
   document.getElementById('song-editor-view').classList.add('active');
@@ -2878,7 +3315,6 @@ function saveSong() {
   song.lyrics = document.getElementById('editor-lyrics').value;
   song.tab = document.getElementById('editor-tab-text').value;
   song.chordChart = document.getElementById('editor-chord-text').value;
-  song.tags = [...document.querySelectorAll('#editor-tags .tag.selected')].map(t => t.textContent);
   song.sections = gatherSections();
   song.updatedAt = new Date().toISOString();
   saveSongs();
@@ -2888,7 +3324,7 @@ function saveSong() {
 
 function saveSongs() {
   localStorage.setItem('guitaros_songs', JSON.stringify(state.songs));
-  document.getElementById('stat-songs').textContent = state.songs.length;
+  updateStatCounters();
 }
 
 function deleteSong(id) {
@@ -2899,55 +3335,193 @@ function deleteSong(id) {
   toast('Canción eliminada', 'warning');
 }
 
+// ── Structure editor ──────────────────
 function renderStructureEditor(sections) {
   const container = document.getElementById('structure-container');
   container.innerHTML = '';
   sections.forEach((sec, i) => {
-    const row = document.createElement('div');
-    row.className = 'section-row';
-    row.dataset.idx = i;
-    const colorClass = SECTION_COLORS[sec.type] || '';
-    row.innerHTML = `
-      <span class="drag-handle">⠿</span>
-      <select class="section-label ${sec.type}" onchange="changeSectionType(${i},this)">
-        ${SECTION_TYPES.map(t => `<option value="${t}" ${t===sec.type?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`).join('')}
-      </select>
-      <input class="section-chords" value="${sec.chords || ''}" placeholder="Am F C G" oninput="updateSectionChords(${i},this.value)">
-      <div class="icon-btn btn-danger" onclick="removeSection(${i})">✕</div>
+    const block = document.createElement('div');
+    block.className = 'section-block';
+    block.draggable = true;
+    block.dataset.idx = i;
+
+    const typeOpts = SECTION_TYPES.map(t =>
+      `<option value="${t}" ${t===sec.type?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`
+    ).join('');
+
+    const hasNotes = !!(sec.notes && sec.notes.trim());
+
+    block.innerHTML = `
+      <div class="section-row">
+        <span class="drag-handle" style="cursor:grab;color:var(--text3);font-size:16px;padding:0 2px">⠿</span>
+        <select class="section-label ${sec.type}" onchange="onSectionTypeChange(this)">${typeOpts}</select>
+        <input class="section-chords" value="${escHtml(sec.chords||'')}" placeholder="Am F C G" oninput="refreshUsedChords()">
+        <span class="section-bars-label">🔢</span>
+        <input type="number" class="section-bars" value="${sec.bars||4}" min="1" max="999" title="Compases">
+        <button class="note-toggle-btn ${hasNotes?'active':''}" title="Notas de sección" onclick="toggleSectionNotes(this)">📝</button>
+        <div class="icon-btn btn-danger" onclick="removeSectionBlock(this)" title="Eliminar sección">✕</div>
+      </div>
+      <div class="section-notes-wrap" style="display:${hasNotes?'block':'none'}">
+        <textarea class="section-notes" placeholder="Notas de esta sección…">${escHtml(sec.notes||'')}</textarea>
+      </div>
     `;
-    container.appendChild(row);
+    container.appendChild(block);
   });
+
+  initDragSort(container);
+  refreshUsedChords();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function gatherSections() {
-  const rows = document.querySelectorAll('#structure-container .section-row');
-  return [...rows].map(row => ({
-    type: row.querySelector('select').value,
-    chords: row.querySelector('input').value,
+  const blocks = document.querySelectorAll('#structure-container .section-block');
+  return [...blocks].map(block => ({
+    type: block.querySelector('.section-label').value,
+    chords: block.querySelector('.section-chords').value,
+    bars: parseInt(block.querySelector('.section-bars').value) || 4,
+    notes: block.querySelector('.section-notes').value,
   }));
 }
 
 function addSection() {
   const sections = gatherSections();
-  sections.push({ type: 'verso', chords: '' });
+  sections.push({ type: 'verso', chords: '', bars: 4, notes: '' });
   renderStructureEditor(sections);
 }
 
-function removeSection(i) {
-  const sections = gatherSections();
-  sections.splice(i, 1);
-  renderStructureEditor(sections);
+function removeSectionBlock(btn) {
+  const block = btn.closest('.section-block');
+  block.remove();
+  // re-index
+  document.querySelectorAll('#structure-container .section-block').forEach((b,i)=> b.dataset.idx = i);
+  refreshUsedChords();
 }
 
-function changeSectionType(i, sel) {
+function onSectionTypeChange(sel) {
   sel.className = `section-label ${sel.value}`;
 }
 
-function updateSectionChords(i, val) {}
-
-function toggleTag(el) {
-  el.classList.toggle('selected');
+function toggleSectionNotes(btn) {
+  const wrap = btn.closest('.section-block').querySelector('.section-notes-wrap');
+  const open = wrap.style.display === 'none' || wrap.style.display === '';
+  wrap.style.display = open ? 'block' : 'none';
+  btn.classList.toggle('active', open);
+  if (open) btn.closest('.section-block').querySelector('.section-notes').focus();
 }
+
+// ── Drag & Drop reorder ────────────────
+function initDragSort(container) {
+  let dragSrc = null;
+
+  container.querySelectorAll('.section-block').forEach(block => {
+    block.addEventListener('dragstart', e => {
+      dragSrc = block;
+      block.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', block.dataset.idx);
+    });
+
+    block.addEventListener('dragend', () => {
+      block.classList.remove('dragging');
+      container.querySelectorAll('.section-block').forEach(b => b.classList.remove('drag-over'));
+      dragSrc = null;
+    });
+
+    block.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      container.querySelectorAll('.section-block').forEach(b => b.classList.remove('drag-over'));
+      if (block !== dragSrc) block.classList.add('drag-over');
+    });
+
+    block.addEventListener('dragleave', () => block.classList.remove('drag-over'));
+
+    block.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!dragSrc || dragSrc === block) return;
+      const blocks = [...container.querySelectorAll('.section-block')];
+      const srcIdx = blocks.indexOf(dragSrc);
+      const dstIdx = blocks.indexOf(block);
+      if (srcIdx < dstIdx) block.after(dragSrc);
+      else block.before(dragSrc);
+      blocks.forEach((b, i) => b.dataset.idx = i);
+      container.querySelectorAll('.section-block').forEach(b => b.classList.remove('drag-over'));
+      refreshUsedChords();
+    });
+  });
+}
+
+// ── Used chords ────────────────────────
+function refreshUsedChords() {
+  const el = document.getElementById('used-chords-display');
+  if (!el) return;
+  const allChords = new Set();
+  document.querySelectorAll('#structure-container .section-chords').forEach(inp => {
+    inp.value.trim().split(/\s+/).forEach(c => { if(c) allChords.add(c); });
+  });
+  if (!allChords.size) {
+    el.innerHTML = '<span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">—</span>';
+    return;
+  }
+  el.innerHTML = [...allChords].map(c =>
+    `<span class="chord-pill" style="cursor:pointer" onclick="navigate('chords');setTimeout(()=>searchChordByName('${c}'),150)">${c}</span>`
+  ).join('');
+}
+
+// ── Diatonic chords for editor-key ────
+function onEditorKeyChange() {
+  const key = document.getElementById('editor-key').value;
+  renderDiatonicChords(key);
+}
+
+function renderDiatonicChords(key) {
+  const el = document.getElementById('editor-diatonic');
+  if (!el) return;
+  const chords = getDiatonicChords(key);
+  if (!chords.length) {
+    el.innerHTML = '<span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">—</span>';
+    return;
+  }
+  el.innerHTML = chords.map((c,i) => {
+    const deg = (key.endsWith('m') ? ['i','ii°','bIII','iv','v','bVI','bVII'] : ['I','ii','iii','IV','V','vi','vii°'])[i] || '';
+    return `<div style="text-align:center">
+      <span style="font-family:var(--font-mono);font-size:9px;color:var(--text3);display:block">${deg}</span>
+      <span class="chord-pill" style="cursor:pointer;font-size:12px" onclick="appendChordToSection('${c}')">${c}</span>
+    </div>`;
+  }).join('');
+}
+
+function getDiatonicChords(key) {
+  const isMinor = key.endsWith('m') && !key.endsWith('maj');
+  const rootName = isMinor ? key.slice(0, -1) : key;
+  const rootIdx = NOTE_NAMES.indexOf(rootName);
+  if (rootIdx < 0) return [];
+  const scale = isMinor ? SCALES.natural_minor : SCALES.major;
+  if (!scale || !scale.chordQualities) return [];
+  return scale.intervals.map((interval, i) => {
+    const r = NOTE_NAMES[(rootIdx + interval) % 12];
+    const q = scale.chordQualities[i];
+    const suffix = q === 'M' ? '' : q === 'm' ? 'm' : q === 'dim' ? 'dim' : q === 'dim7' ? 'dim7' : q === 'Maug' ? 'aug' : q || '';
+    return r + suffix;
+  });
+}
+
+function appendChordToSection(chord) {
+  // Append chord to the currently focused section-chords or the first one
+  const focused = document.querySelector('#structure-container .section-chords:focus');
+  const target = focused || document.querySelector('#structure-container .section-chords');
+  if (!target) return;
+  const v = target.value.trim();
+  target.value = v ? v + ' ' + chord : chord;
+  target.focus();
+  refreshUsedChords();
+}
+
+function toggleTag(el) { el.classList.toggle('selected'); }
 
 function switchEditorTab(el, tab) {
   document.querySelectorAll('.tab-editor-tab').forEach(t => t.classList.remove('active'));
@@ -2970,9 +3544,7 @@ function transposeChord(chord, semitones) {
 function transposeAll(dir) {
   transposeOffset += dir;
   document.getElementById('transpose-count').textContent = transposeOffset > 0 ? '+'+transposeOffset : transposeOffset;
-  const rows = document.querySelectorAll('#structure-container .section-row');
-  rows.forEach(row => {
-    const input = row.querySelector('input');
+  document.querySelectorAll('#structure-container .section-chords').forEach(input => {
     input.value = input.value.split(' ').map(w => transposeChord(w, dir)).join(' ');
   });
   const chart = document.getElementById('editor-chord-text');
@@ -2990,20 +3562,59 @@ renderSongsGrid();
 // ══════════════════════════════════════
 // PROGRESIONES
 // ══════════════════════════════════════
-const CLASSIC_PROGS = ['Am F C G','C G Am F','G D Em C','D A Bm G','E A D A','A E F#m D','Dm Bb F C'];
-const JAZZ_PROGS = ['Cmaj7 Am7 Dm7 G7','Dm7 G7 Cmaj7 Cmaj7','Am7 D7 Gmaj7 Gmaj7','Cmaj7 Dm7 Em7 F','Fm7 Bb7 Ebmaj7 Ebmaj7'];
-const FLAMENCO_PROGS = ['Am G F E','Dm Am Bb C','Am F G Am','Dm Gm Am E'];
+const CLASSIC_PROGS = [
+  'Am F C G','C G Am F','G D Em C','D A Bm G',
+  'E A D A','A E F#m D','Dm Bb F C','Em C G D',
+  'C Am F G','F Bb C F','Bb F Gm Eb','Ab Eb Fm Db',
+];
+const TENSION_PROGS = [
+  'Am9 Fmaj7 Cmaj9 G13',
+  'Dm9 G13 Cmaj9 Am9',
+  'Em9 A13 Dmaj9 Bm9',
+  'Am7 Dm9 G9 Cmaj9',
+  'Fmaj9 Em7 Dm9 G13',
+  'Cmaj9 Am9 Dm9 G7sus4',
+  'Gmaj9 F#m9 Em9 D9',
+  'D9 Gmaj9 A13 Bm9',
+];
+const JAZZ_PROGS = [
+  'Cmaj7 Am7 Dm7 G7',
+  'Dm7 G7 Cmaj7 Cmaj7',
+  'Am7 D7 Gmaj7 Gmaj7',
+  'Fm7 Bb7 Ebmaj7 Abmaj7',
+  'Bm7b5 E7 Am7 D7',
+  'Dm7 G7 Em7 Am7',
+  'Cmaj7 Dm7 Em7 Fmaj7',
+  'Am7b5 D7 Gm7 C7',
+];
+const FLAMENCO_PROGS = [
+  'Am G F E','Dm Am Bb C',
+  'Am F G Am','Dm Gm Am E',
+  'Am G F E7','E F G Am',
+];
 
 function renderProgressionSuggestions() {
   const render = (arr, elId) => {
     const el = document.getElementById(elId);
+    if (!el) return;
     el.innerHTML = arr.map(p =>
       `<div class="suggestion-prog" onclick="loadProgression('${p}')">${p.split(' ').join(' — ')}</div>`
     ).join('');
   };
-  render(CLASSIC_PROGS, 'suggestion-classic');
-  render(JAZZ_PROGS, 'suggestion-jazz');
+  render(CLASSIC_PROGS,  'suggestion-classic');
+  render(TENSION_PROGS,  'suggestion-tension');
+  render(JAZZ_PROGS,     'suggestion-jazz');
   render(FLAMENCO_PROGS, 'suggestion-flamenco');
+}
+
+function addTensionChord() {
+  const root    = document.getElementById('tension-root').value;
+  const quality = document.getElementById('tension-quality').value;
+  const chord   = root + quality;
+  const input   = document.getElementById('prog-input');
+  const v = input.value.trim();
+  input.value = v ? v + ' ' + chord : chord;
+  parseProg(input.value);
 }
 
 renderProgressionSuggestions();
@@ -3262,7 +3873,7 @@ function saveRecording() {
   const rec = { id: Date.now().toString(), name, url, duration: elapsed, createdAt: new Date().toISOString() };
   state.recordings.unshift(rec);
   renderRecordingsList();
-  document.getElementById('stat-recordings').textContent = state.recordings.length;
+  updateStatCounters();
   document.getElementById('rec-time').classList.remove('visible');
   document.getElementById('waveform-canvas').classList.remove('visible');
   document.getElementById('rec-name').value = '';
@@ -3293,7 +3904,7 @@ function renderRecordingsList() {
 function deleteRecording(id) {
   state.recordings = state.recordings.filter(r => r.id !== id);
   renderRecordingsList();
-  document.getElementById('stat-recordings').textContent = state.recordings.length;
+  updateStatCounters();
 }
 
 renderRecordingsList();
@@ -3311,6 +3922,7 @@ function addActivity(text) {
 
 function renderActivity() {
   const feed = document.getElementById('activity-feed');
+  if (!feed) return;
   feed.innerHTML = activityLog.map(a => `
     <div class="activity-item">
       <div class="activity-text">${a.text}</div>
@@ -3334,9 +3946,7 @@ function updateRecorderSongList() {
   });
 }
 
-// ══════════════════════════════════════
-// TIPS DEL DÍA
-// ══════════════════════════════════════
+// Tips kept for potential future use
 const TIPS = [
   '"La práctica diaria de 20 minutos supera siempre a una sesión semanal de 2 horas."',
   '"Si no puedes tocarlo lento, no puedes tocarlo rápido."',
@@ -3348,19 +3958,22 @@ const TIPS = [
   '"El vibrato se siente antes de verse."',
 ];
 
-document.getElementById('tip-of-day').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
-
 // ══════════════════════════════════════
 // PERSIST SONG LIST UPDATE
 // ══════════════════════════════════════
-const _origSaveSongs = saveSongs;
-Object.defineProperty(window,'__songsUpdated',{set(){updateRecorderSongList();}});
 
-// Init
+function updateStatCounters() {
+  const sEl = document.getElementById('stat-songs');
+  const rEl = document.getElementById('stat-recordings');
+  if (sEl) sEl.textContent = state.songs.length;
+  if (rEl) rEl.textContent = state.recordings.length;
+}
+
 updateRecorderSongList();
 renderSongsGrid();
+updateStatCounters();
 
-console.log('%cGuitarOS v1.0 cargado 🎸', 'color:#e8c547;font-size:16px;font-family:monospace');
+console.log('%cGuitarOS v1.1 cargado 🎸', 'color:#e8c547;font-size:16px;font-family:monospace');
 </script>
 </body>
 </html>
