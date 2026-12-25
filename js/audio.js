@@ -1,10 +1,71 @@
 // Sonido: contexto compartido, cuerda pulsada y reproductor de secuencias
 
+// En iPhone, Web Audio se calla con el teléfono en silencio salvo que se declare
+// como reproducción; con el micrófono abierto hay que declarar ambas cosas
+function setAudioSession(type) {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type;
+  } catch (e) { /* no admitido */ }
+}
+
+async function openMic() {
+  setAudioSession('play-and-record');
+  try {
+    return await navigator.mediaDevices.getUserMedia(GUITAR_MIC);
+  } catch (e) {
+    setAudioSession('playback');
+    throw e;
+  }
+}
+
+function closeMic(stream) {
+  stream.getTracks().forEach(t => t.stop());
+  setAudioSession('playback');
+}
+
 let sharedAudioCtx = null;
+let audioOut = null; // salida común: más volumen, sin saturar
+let audioCheck = null;
+
 function getAudioCtx() {
-  if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (sharedAudioCtx.state !== 'running') sharedAudioCtx.resume();
+  if (!sharedAudioCtx) {
+    if (!state.recordingActive && !tuner.active) setAudioSession('playback');
+    sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const boost = sharedAudioCtx.createGain(), limiter = sharedAudioCtx.createDynamicsCompressor();
+    boost.gain.value = 2;
+    limiter.threshold.value = -8;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.002;
+    boost.connect(limiter).connect(sharedAudioCtx.destination);
+    audioOut = boost;
+  }
+  if (sharedAudioCtx.state !== 'running') sharedAudioCtx.resume().catch(() => { /* lo detecta checkAudio */ });
+  if (!audioCheck) {
+    const ctx = sharedAudioCtx, time = ctx.currentTime;
+    audioCheck = setTimeout(() => checkAudio(ctx, time), 1500);
+  }
   return sharedAudioCtx;
+}
+
+// Tras una llamada u otra app, el móvil puede dejar el audio parado: se crea de nuevo
+function checkAudio(ctx, time) {
+  audioCheck = null;
+  if (document.hidden || state.recordingActive || ctx !== sharedAudioCtx || ctx.currentTime > time) return;
+  stopMetronome();
+  stopPlayback();
+  sharedAudioCtx = null;
+  ctx.close().catch(() => { /* ya cerrado */ });
+  toast('El móvil había parado el sonido. Vuelve a pulsar.', 'warning');
+}
+
+function testSound() {
+  playChord('Am');
+  setTimeout(() => {
+    const ok = sharedAudioCtx?.state === 'running' && sharedAudioCtx.currentTime > 0;
+    document.getElementById('sound-result').textContent = ok
+      ? 'La app está emitiendo sonido. Si no lo oyes, revisa el volumen, el modo silencio y si hay unos auriculares Bluetooth conectados.'
+      : `El navegador no deja sonar a la app (estado: ${sharedAudioCtx?.state || 'cerrado'}).`;
+  }, 1000);
 }
 
 const midiToFreq = midi => state.a4 * Math.pow(2, (midi - 69) / 12);
@@ -18,7 +79,7 @@ function playSound(type, freq, volume, duration, when) {
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(volume, start);
   gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(audioOut);
   osc.start(start);
   osc.stop(start + duration);
   return osc;
@@ -60,7 +121,7 @@ function pluck(midi, when, { volume=0.3, duration=1.8 } = {}) {
   gain.gain.setValueAtTime(volume, start);
   gain.gain.setValueAtTime(volume, start + duration * 0.8);
   gain.gain.linearRampToValueAtTime(0, start + duration);
-  src.connect(gain).connect(ctx.destination);
+  src.connect(gain).connect(audioOut);
   src.start(start);
   src.stop(start + duration);
   return src;

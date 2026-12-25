@@ -74,8 +74,9 @@ async function startTuner() {
   try {
     stopPlayback();
     stopMetronome();
-    tuner.stream = await navigator.mediaDevices.getUserMedia(GUITAR_MIC);
+    tuner.stream = await openMic();
     tuner.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    tuner.ctx.resume().catch(() => { /* sigue en pausa */ });
     tuner.analyser = tuner.ctx.createAnalyser();
     tuner.analyser.fftSize = 4096;
     tuner.ctx.createMediaStreamSource(tuner.stream).connect(tuner.analyser);
@@ -94,7 +95,7 @@ function stopTuner() {
   if (!tuner.active) return;
   tuner.active = false;
   clearTimeout(tuner.timer);
-  tuner.stream.getTracks().forEach(t => t.stop());
+  closeMic(tuner.stream);
   tuner.ctx.close();
   tuner.locked = null;
   tuner.history = [];

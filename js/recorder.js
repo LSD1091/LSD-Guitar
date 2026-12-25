@@ -47,7 +47,7 @@ async function startRecording() {
   stopPlayback();
   stopTuner();
   try {
-    state.recStream = await navigator.mediaDevices.getUserMedia(GUITAR_MIC);
+    state.recStream = await openMic();
     state.mediaRecorder = new MediaRecorder(state.recStream);
     state.recChunks = [];
     state.recStartTime = Date.now();
@@ -73,7 +73,7 @@ async function startRecording() {
     ctx.createMediaStreamSource(state.recStream).connect(recAnalyser);
     animateWaveform();
   } catch(e) {
-    if (state.recStream && !state.recordingActive) state.recStream.getTracks().forEach(t => t.stop());
+    if (state.recStream && !state.recordingActive) closeMic(state.recStream);
     toast(e.name === 'NotAllowedError' ? 'Error: necesita permiso de micrófono' : 'Error: no se pudo usar el micrófono', 'warning');
   } finally {
     recStarting = false;
@@ -116,7 +116,7 @@ function endRecording() {
   state.recDuration = Math.round((Date.now() - state.recStartTime) / 1000);
   state.recordingActive = false;
   state.mediaRecorder.stop();
-  state.recStream.getTracks().forEach(t => t.stop());
+  closeMic(state.recStream);
   clearInterval(recInterval);
   setRecordButton(false);
   document.getElementById('rec-time').classList.remove('visible');
