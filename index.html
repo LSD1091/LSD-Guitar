@@ -242,6 +242,9 @@
           <p class="muted">Añade lo que falte y actualiza lo que sea más reciente. No borra nada.</p>
           <label class="btn file-btn"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Elegir archivo<input type="file" accept="application/json,.json" onchange="importBackup(this.files[0]);this.value=''"></label></div>
       </div>
+      <div class="card fields"><h3>¿No se oye nada?</h3>
+        <button class="btn" onclick="testSound()"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Probar sonido</button>
+        <p class="muted" id="sound-result" role="status">Sube el volumen multimedia y, en iPhone, quita el modo silencio.</p></div>
       <div class="card"><h3>Instalar en el móvil</h3>
         <p>Instalada, GuitarOS se abre como una app y funciona sin conexión.</p>
         <button class="btn btn-accent" id="install-btn" onclick="installApp()" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Instalar</button>
